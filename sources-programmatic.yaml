@@ -220,8 +220,8 @@ sources:
       The same page the performance track reads (key `ppcland_pulse` in sources.yaml):
       cards `<article class="card card-post …">`, title in the `aria-label` and link in
       the `href` of `<a class="card-post-image-link">`, date in `<time
-      class="card-post-date" datetime="YYYY-MM-DD">`; 12 cards per page, ~2 pages per day
-      — page back through `/tag/pulse/page/N/` (~30–35 pages for the window). Screen card
+      class="card-post-date" datetime="YYYY-MM-DD">`; 12 cards per page, ~4 pages (~45 cards) per
+      day — page back through `/tag/pulse/page/N/` (~60–65 pages for the window). Screen card
       titles for our five programmatic platforms (The Trade Desk, DV360, Amazon DSP,
       Microsoft programmatic, CTV) and open every candidate; everything else on the page
       is the performance track's or nobody's. Articles carry JSON-LD datePublished.
