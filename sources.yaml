@@ -318,8 +318,8 @@ sources:
       desktop-browser User-Agent triggers a Cloudflare challenge (HTTP 403,
       `cf-mitigated: challenge`); plain curl gets 200 for tag pages and articles. Cards are `<article class="card card-post …">`: title in
       the `aria-label` and link in the `href` of `<a class="card-post-image-link">`, date
-      in `<time class="card-post-date" datetime="YYYY-MM-DD">`. 12 cards per page, ~2
-      pages per day — page back through `/tag/pulse/page/N/` (~30–35 pages for the
+      in `<time class="card-post-date" datetime="YYYY-MM-DD">`. 12 cards per page, ~4
+      pages per day — page back through `/tag/pulse/page/N/` (~60–65 pages for the
       window) until the cards precede window_start. Broad ad-industry news (CTV, retail
       media, privacy, M&A, ad tech): screen the card titles to discard what is plainly
       not about our six platforms, then open every remaining candidate. Watch for Google

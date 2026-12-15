@@ -17,6 +17,9 @@ Entry format:
 
 ---
 
+## 2026-12-15
+- `ppcland_pulse`: readable → readable — note corrected: volume has roughly doubled (~730 cards in the 16-day window, ~45 a day), so the window now takes ~64 tag pages instead of ~30–35; card structure unchanged.
+
 ## 2026-11-24
 - `ppcland_pulse`: readable → readable — note corrected: with the desktop-browser User-Agent the tag page returns HTTP 403 `cf-mitigated: challenge`; plain curl without browser headers gets 200 (same as `ppcland_pulse_programmatic` on 2026-11-17). Note and FETCHING updated (ppc.land: no browser headers).
 
