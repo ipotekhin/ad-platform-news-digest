@@ -18,6 +18,7 @@ Entry format:
 ---
 
 ## 2026-12-15
+- `ppcland_pulse_programmatic`: readable → readable — note corrected: volume has roughly doubled (732 cards in the 16-day window, ~45 a day), so the window now takes ~62 tag pages instead of ~30–35; card structure unchanged.
 - `ppcland_pulse`: readable → readable — note corrected: volume has roughly doubled (~730 cards in the 16-day window, ~45 a day), so the window now takes ~64 tag pages instead of ~30–35; card structure unchanged.
 
 ## 2026-11-24
