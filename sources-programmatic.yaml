@@ -86,9 +86,10 @@ sources:
     validation: readable
     note: >-
       No dates on the index. After the filter block ("Filter by … Region") comes the
-      latest grid: 9 cards, newest first, linking to /resources/, /insights/ and
-      /case-studies/ pages. Open each card in order and read the date in its body; stop
-      once a card is older than window_start. Older pages: `?page=2`, `?page=3`, …
+      latest grid: 9 cards linking to /resources/, /insights/ and /case-studies/ pages,
+      roughly newest first but NOT strictly (an older card can lead the grid). Open all
+      9 cards of page 1 and read the date in each body; open page 2 only if page 1's
+      last card is still inside the window. Older pages: `?page=2`, `?page=3`, …
       (`?page=0` and `?page=1` both return the first page). Everything below the grid
       ("Browse our videos and webinars", the Kokai showcase) is curated evergreen
       content, not news — ignore it. Case studies and research/insights pieces are
@@ -220,8 +221,8 @@ sources:
       The same page the performance track reads (key `ppcland_pulse` in sources.yaml):
       cards `<article class="card card-post …">`, title in the `aria-label` and link in
       the `href` of `<a class="card-post-image-link">`, date in `<time
-      class="card-post-date" datetime="YYYY-MM-DD">`; 12 cards per page, ~4 pages (~45 cards) per
-      day — page back through `/tag/pulse/page/N/` (~60–65 pages for the window). Screen card
+      class="card-post-date" datetime="YYYY-MM-DD">`; 12 cards per page, ~4–5 pages (~45–55 cards) per
+      day — page back through `/tag/pulse/page/N/` (~60–75 pages for the window). Screen card
       titles for our five programmatic platforms (The Trade Desk, DV360, Amazon DSP,
       Microsoft programmatic, CTV) and open every candidate; everything else on the page
       is the performance track's or nobody's. Articles carry JSON-LD datePublished.
@@ -251,6 +252,7 @@ sources:
       The category page (https://www.adweek.com/category/programmatic/) loads its list by
       script and its /feed/ returns the site-wide feed, so read the category through the
       site's WordPress API: JSON array of {date, link, title.rendered}, newest first,
-      ~1 post a week. Open each in-window `link` — article HTML carries the full text and
-      `<meta name="datePublished">`. Mostly business news (earnings, staff, lawsuits) —
+      ~1 post a week. Open each in-window `link` — the visible article text is cut off by
+      a subscribe wall, but the full text is in the page's JSON-LD `articleBody`; the date
+      is in `<meta name="datePublished">`. Mostly business news (earnings, staff, lawsuits) —
       keep only platform changes.
