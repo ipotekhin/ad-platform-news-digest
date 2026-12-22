@@ -18,6 +18,9 @@ Entry format:
 ---
 
 ## 2026-12-22
+- `ttd_resources`: readable → readable — note corrected: the 9-card latest grid is no longer strictly newest first (first card dated November 24, second December 17), so all 9 page-1 cards are now opened rather than stopping at the first card older than window_start.
+- `ppcland_pulse_programmatic`: readable → readable — note corrected: 849 cards in the 16-day window (~53 a day) took 71 tag pages instead of ~60–65; card structure unchanged.
+- `adweek_programmatic`: readable → readable — note corrected: the visible article text now stops at a subscribe wall; the full text is still served in the page's JSON-LD `articleBody`.
 - `socialmediatoday_facebook` / `socialmediatoday_instagram` / `socialmediatoday_tiktok` / `socialmediatoday_linkedin`: readable → readable — note corrected: with the desktop-browser User-Agent every topic page returns HTTP 403 `cf-mitigated: challenge` (3 attempts); plain curl without browser headers gets 200 for topic pages and articles (same as ppc.land). DOMAIN NOTES and FETCHING updated (socialmediatoday.com: no browser headers).
 
 ## 2026-12-15
