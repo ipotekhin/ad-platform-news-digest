@@ -47,7 +47,8 @@
 #   - Use an in-session client (curl / requests), NOT the managed WebFetch tool — its
 #     fetcher is blocked by these sites' anti-bot even when egress is open.
 #   - Send a desktop-browser User-Agent and `Accept-Language: en-US` — unless the
-#     source's note says otherwise (ppc.land: no browser headers). Allow a 60 s
+#     source's note says otherwise (ppc.land, socialmediatoday.com: no browser
+#     headers). Allow a 60 s
 #     timeout (ads.tiktok.com pages are ~1.3 MB and occasionally stall).
 #   - Transient failure on a readable/pending source (timeout, 5xx): retry up to 2 more
 #     times with a short pause before treating the source as failed for this run.
@@ -76,6 +77,9 @@
 #     index dates like `Oct. 20, 2026` (`Sept.` for September); page 1 covers 3+ weeks.
 #     The same article often sits on several topic pages — Layer 1 dedup handles that.
 #     Articles carry JSON-LD datePublished. Use the www host (the apex 301s to www).
+#     Fetch with plain curl, NO browser headers: the desktop-browser User-Agent gets
+#     HTTP 403 `cf-mitigated: challenge`; plain curl gets 200 for topic pages and
+#     articles. The first cards on a topic page may show no index date — open them.
 #     Most coverage is organic / creator / consumer — filter HARD to ads-manager changes.
 
 sources:

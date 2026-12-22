@@ -17,6 +17,9 @@ Entry format:
 
 ---
 
+## 2026-12-22
+- `socialmediatoday_facebook` / `socialmediatoday_instagram` / `socialmediatoday_tiktok` / `socialmediatoday_linkedin`: readable → readable — note corrected: with the desktop-browser User-Agent every topic page returns HTTP 403 `cf-mitigated: challenge` (3 attempts); plain curl without browser headers gets 200 for topic pages and articles (same as ppc.land). DOMAIN NOTES and FETCHING updated (socialmediatoday.com: no browser headers).
+
 ## 2026-12-15
 - `ppcland_pulse_programmatic`: readable → readable — note corrected: volume has roughly doubled (732 cards in the 16-day window, ~45 a day), so the window now takes ~62 tag pages instead of ~30–35; card structure unchanged.
 - `ppcland_pulse`: readable → readable — note corrected: volume has roughly doubled (~730 cards in the 16-day window, ~45 a day), so the window now takes ~64 tag pages instead of ~30–35; card structure unchanged.
