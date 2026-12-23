@@ -1,0 +1,1833 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<link rel="icon" type="image/png" href="../assets/stickers/blob-face-pink.png">
+<link rel="apple-touch-icon" href="../assets/stickers/blob-face-pink.png">
+<!-- Google Tag Manager -->
+<script>(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':
+new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],
+j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
+'https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);
+})(window,document,'script','dataLayer','GTM-M2BTR42L');</script>
+<!-- End Google Tag Manager -->
+<title>Ad Platform News Digest</title>
+<!--
+  ZINE DECK TEMPLATE — used by Routine 2 (Presentation).
+
+  HOW ROUTINE 2 USES THIS FILE:
+    1. Copy this file to decks/deck-YYYY-MM-DD.html
+    2. Replace the single line  <script id="deck-data" ...> ... </script>
+       with a filled-in DECK_DATA object (schema documented in that block below).
+    3. Nothing else needs editing. All rendering is data-driven.
+
+  Not zero-request: this skin pulls Playfair Display + Courier Prime from Google
+  Fonts CDN and reads sticker PNGs from ../assets/stickers/ (repo-relative, works
+  identically from style/ and from decks/ since both sit one level below repo
+  root). It also loads Google Tag Manager (container GTM-M2BTR42L) for analytics,
+  and pushes a `link_click` event to the dataLayer on every <a> click (for GTM
+  triggers). Those are the only third-party requests — do not add other analytics
+  or third-party JS/CSS. Fine to serve from GitHub Pages and to print to PDF.
+
+  No dark-mode variant — this skin is a light/cream editorial look by design
+  (see the Claude Design "Zine" direction it implements); it does not adapt to
+  prefers-color-scheme like the previous template did.
+-->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="">
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400..900;1,400..700&family=Courier+Prime:ital,wght@0,400;0,700;1,400&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --aid-blue:     rgb(0, 9, 220);
+    --aid-blue-50:  rgb(245, 245, 254);
+    --aid-ink:      rgb(11, 11, 11);
+    --aid-slate:    rgb(51, 52, 74);
+    --aid-mute:     rgb(128, 128, 142);
+    --aid-pink:     rgb(240, 52, 142);
+    --aid-lime:     rgb(174, 243, 62);
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0}
+  body{margin:0;background:#f4f1ea;color:var(--aid-ink);font-family:Inter,system-ui,sans-serif;-webkit-font-smoothing:antialiased;overflow-x:hidden}
+  a{color:var(--aid-blue);text-decoration:none}
+  a:hover{opacity:.78}
+  ::selection{background:var(--aid-lime)}
+  @keyframes floaty{0%,100%{transform:translateY(0) rotate(var(--r,0deg))}50%{transform:translateY(-8px) rotate(var(--r,0deg))}}
+  .card-hov{transition:transform .18s ease, box-shadow .18s ease}
+  .card-hov:hover{transform:translate(-2px,-2px)}
+  .lnk-underline{background-image:linear-gradient(var(--aid-blue),var(--aid-blue));background-size:0% 2px;background-repeat:no-repeat;background-position:0 100%;transition:background-size .25s ease}
+  .lnk-underline:hover{background-size:100% 2px;opacity:1}
+  .empty{color:var(--aid-mute);font-style:italic}
+  @media print{
+    header[style*="sticky"]{position:static}
+    img[style*="floaty"]{animation:none}
+  }
+
+  /* ── Header controls: news filter + language (shared dropdown chrome) ──
+     Both controls are pills of the same family. The language pill is always a
+     dropdown; the news filter is the original segmented slider on desktop
+     (≥641px) and collapses to the same dropdown pill on phones, so the header
+     keeps a fixed, compact footprint however many filters we add later. */
+  .hdr-ctl{display:flex;align-items:center;gap:10px;flex:none}
+  .dd{position:relative;flex:none}
+  /* Height is set explicitly (not left to font metrics) so the pill matches the
+     desktop filter slider exactly whether or not the webfont has loaded. The 1px
+     of top-only padding optically centres the label: uppercase has no descenders,
+     so a strictly box-centred line reads as sitting high. */
+  .dd-toggle{display:inline-flex;align-items:center;gap:7px;height:36px;border:2px solid var(--aid-ink);border-radius:999px;background:#fff;cursor:pointer;font-family:'Courier Prime',monospace;font-size:12px;letter-spacing:.05em;text-transform:uppercase;color:var(--aid-ink);padding:1px 13px 0;line-height:1;white-space:nowrap;transition:background .18s}
+  .dd-toggle:hover{background:var(--aid-lime)}
+  .dd-car{font-size:9px;line-height:1;transition:transform .22s}
+  .dd.open .dd-car{transform:rotate(180deg)}
+  /* Frosted-glass popup. It is position:fixed and gets moved to <body> when it
+     opens — see openPanel() below. The header sets its own backdrop-filter, which
+     makes it a backdrop root, and a backdrop-filter nested inside one samples an
+     empty backdrop: the popup would render with no blur at all. Living on <body>
+     while open puts it back over the real page content. */
+  .opts{position:fixed;z-index:80;display:none;flex-direction:column;gap:2px;padding:6px;border:2px solid var(--aid-ink);border-radius:16px;background:rgba(255,255,255,.55);backdrop-filter:blur(16px) saturate(1.35);-webkit-backdrop-filter:blur(16px) saturate(1.35);box-shadow:4px 5px 0 rgba(26,26,26,.16)}
+  .opts.open{display:flex}
+  .opts button{display:flex;align-items:center;gap:8px;border:0;background:transparent;cursor:pointer;font-family:'Courier Prime',monospace;font-size:12px;letter-spacing:.05em;text-transform:uppercase;color:var(--aid-ink);padding:8px 12px;border-radius:999px;white-space:nowrap;text-align:left;transition:background .15s,color .15s}
+  .opts button:hover{background:rgba(43,90,224,.14)}
+  .opts button.active{background:var(--aid-blue);color:#fff}
+  .flt-ind{display:none}
+  /* "View all editions" toggle under the editions strip. */
+  #d-archive-more{margin-top:14px;border:2px solid var(--aid-ink);border-radius:999px;background:#fff;cursor:pointer;font-family:'Courier Prime',monospace;font-size:12px;letter-spacing:.05em;text-transform:uppercase;color:var(--aid-ink);padding:9px 16px 8px;line-height:1;transition:background .18s}
+  #d-archive-more:hover{background:var(--aid-lime)}
+  /* Collapsed-away edition cards. A class, not an inline display, because the cards
+     carry an inline `display:flex` that stacks their two lines — clearing that to
+     un-hide them would drop them to `block` and put both lines on one row. */
+  .ed-hidden{display:none!important}
+  /* Desktop: the news filter goes back to being a segmented slider — its panel
+     stays in place (never portaled) because its toggle is hidden here. */
+  @media (min-width:641px){
+    #news-filter{display:inline-flex;height:36px;border:2px solid var(--aid-ink);border-radius:999px;background:#fff;padding:3px}
+    #news-filter>.dd-toggle{display:none}
+    #news-filter .opts{position:relative;z-index:auto;display:inline-flex;flex-direction:row;gap:0;padding:0;border:0;border-radius:0;background:transparent;backdrop-filter:none;-webkit-backdrop-filter:none;box-shadow:none}
+    #news-filter .opts button{position:relative;z-index:1;height:100%;padding:6px 14px;transition:color .2s}
+    #news-filter .opts button:hover{background:transparent}
+    #news-filter .opts button.active{background:transparent;color:#fff}
+    #news-filter .flt-ind{display:block;position:absolute;left:0;top:0;bottom:0;z-index:0;border-radius:999px;background:var(--aid-blue);transition:transform .3s cubic-bezier(.5,1.5,.4,1),width .3s cubic-bezier(.5,1.5,.4,1)}
+  }
+  /* ── Team headings ("Search News" …) ──
+     A blue banner block (the sign-off card's look, slimmer): white Playfair heading
+     with the team word in lime italic, the way "Bi-Weekly" is set in the hero. One
+     heads each team's block in All news; with a team selected only that team's
+     heading shows, so it always names the section being read. */
+  .team-head{display:flex;align-items:center;justify-content:center;margin:10px 0 40px;background:var(--aid-blue);border:2px solid var(--aid-ink);border-radius:20px;padding:26px 20px 28px;box-shadow:10px 11px 0 var(--aid-ink)}
+  .team-head h3{font-family:'Playfair Display',Georgia,serif;font-weight:800;font-size:clamp(34px,4.6vw,52px);line-height:1;letter-spacing:-.01em;margin:0;color:#fff;text-align:center}
+  .team-head em{font-style:italic;color:var(--aid-lime)}
+  /* ── Typewriter caret ── */
+  .tw-caret::after{content:"";display:inline-block;width:.055em;height:.92em;background:currentColor;margin-left:.05em;vertical-align:-.06em;animation:tw-blink .8s steps(1) infinite}
+  @keyframes tw-blink{50%{opacity:0}}
+  /* ── Sticker entrance (uses `scale` so it won't fight the floaty transform) ── */
+  img.stk-in{opacity:0;scale:.5;transition:opacity .5s ease,scale .6s cubic-bezier(.34,1.56,.64,1)}
+  img.stk-in.shown{opacity:1;scale:1}
+  /* ── Section reveal (smooth top-to-bottom) ── */
+  .reveal{opacity:0;translate:0 18px;transition:opacity .6s ease,translate .6s cubic-bezier(.22,1,.36,1)}
+  .reveal.shown{opacity:1;translate:0 0}
+  @media (prefers-reduced-motion: reduce){
+    img.stk-in,img.stk-in.shown{opacity:1;scale:1;transition:none}
+    .reveal,.reveal.shown{opacity:1;translate:0 0;transition:none}
+    .tw-caret::after{display:none}
+  }
+  /* ── Mobile polish (phones only; desktop ≥641px is untouched) ── */
+  @media (max-width:640px){
+    /* The large floating stickers are positioned for the wide layout and cover
+       text on narrow screens — hide them here. Inline heading/card stickers stay. */
+    #dec-hero-1,#dec-hero-2,#dec-signoff-1,#dec-signoff-2{display:none}
+    /* Footer: the three columns stack, each centred. */
+    footer>.foot-row{grid-template-columns:1fr!important;justify-items:center;text-align:center}
+    footer>.foot-row>span{justify-self:center!important;text-align:center!important}
+    /* Tighter side gutters + block padding so cards/headings don't hug the edge. */
+    body section,body main,body header>div,footer>div{padding-left:20px!important;padding-right:20px!important}
+    .signoff-card{padding:40px 26px!important}
+    /* Sign-off heading: smaller on phones and let both sentences flow together
+       (drop the forced break) so it fills ~2 lines instead of 4. */
+    .signoff-card h2{font-size:clamp(20px,5.2vw,25px)!important;line-height:1.2!important}
+    .signoff-card h2 br{display:none}
+    /* Header: keep the brand on the LEFT and the filter on the RIGHT in one row
+       (like desktop). Compact the filter and let the brand wrap to 2–3 lines so
+       both fit on narrow phones without running off the edge. */
+    header>div>div:first-child{min-width:0}
+    header>div>div:first-child span:last-child{font-size:11px;letter-spacing:.09em;line-height:1.25}
+    /* Both header controls are dropdown pills here — see the .dd rules above.
+       Shorter pill (30px), same explicit height + 1px top bias as desktop. */
+    .hdr-ctl{gap:7px}
+    .dd-toggle{height:30px;padding:1px 10px 0;gap:5px;letter-spacing:.02em}
+    .team-head{padding:20px 16px 22px;box-shadow:7px 8px 0 var(--aid-ink)}
+    .team-head h3{font-size:32px}
+    /* Platform sections sit inside <main>, which already has the gutter — don't add a
+       second one, so cards line up with the section headings. */
+    #d-body > section{padding-left:0!important;padding-right:0!important}
+    /* Platform names at 38px push the icon, name and counter onto three lines. */
+    #d-body > section h2{font-size:30px!important}
+  }
+</style>
+</head>
+<body>
+<!-- Google Tag Manager (noscript) -->
+<noscript><iframe src="https://www.googletagmanager.com/ns.html?id=GTM-M2BTR42L"
+height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
+<!-- End Google Tag Manager (noscript) -->
+
+<div style="min-height:100vh">
+
+<!-- ══ TOP BAR ══ -->
+<header style="position:sticky;top:0;z-index:40;background:rgba(244,241,234,.85);backdrop-filter:blur(10px);border-bottom:2px solid var(--aid-ink)">
+  <div style="max-width:1120px;margin:0 auto;padding:14px 32px;display:flex;align-items:center;justify-content:space-between;gap:20px">
+    <div style="display:flex;align-items:center;gap:11px">
+      <img class="stk-static" src="../assets/aidigital-icon-blue.svg" alt="AI Digital" style="height:22px;width:auto;flex:none;display:block">
+      <span style="font-family:'Courier Prime',monospace;font-size:13px;letter-spacing:.14em;text-transform:uppercase;font-weight:700">Ad Platform Digest</span>
+    </div>
+    <div class="hdr-ctl">
+      <div id="news-filter" class="dd" role="group" aria-label="Filter news">
+        <button class="dd-toggle" type="button" aria-haspopup="true" aria-expanded="false"><span class="dd-cur">All news</span><span class="dd-car">▾</span></button>
+        <div class="opts" role="tablist">
+          <button class="flt active" data-team="all" role="tab">All news</button>
+          <button class="flt" data-team="search" role="tab">Search</button>
+          <button class="flt" data-team="social" role="tab">Social</button>
+          <button class="flt" data-team="programmatic" role="tab">Programmatic</button>
+        </div>
+      </div>
+      <div id="lang-dd" class="dd">
+        <button class="dd-toggle" type="button" aria-haspopup="true" aria-expanded="false" aria-label="Language"><span class="dd-cur">🇺🇸 EN</span><span class="dd-car">▾</span></button>
+        <div class="opts">
+          <button class="lng active" data-lang="en">🇺🇸 EN</button>
+          <button class="lng" data-lang="ru">🇷🇺 RU</button>
+          <button class="lng" data-lang="es">🇪🇸 ES</button>
+          <button class="lng" data-lang="sr">🇷🇸 SR</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</header>
+
+<!-- ══ HERO ══ -->
+<section style="max-width:1120px;margin:0 auto;padding:66px 32px 26px;position:relative">
+  <div id="d-badge" style="display:inline-flex;align-items:center;gap:9px;font-family:'Courier Prime',monospace;font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--aid-ink);background:var(--aid-lime);border:2px solid var(--aid-ink);border-radius:999px;padding:6px 16px;box-shadow:3px 3px 0 var(--aid-ink)"></div>
+  <h1 style="font-family:'Playfair Display',Georgia,serif;font-weight:800;font-size:clamp(52px,8vw,104px);line-height:.95;letter-spacing:-.015em;margin:26px 0 14px;max-width:920px;text-wrap:balance" id="hero-title">The <span style="font-style:italic;color:var(--aid-blue)">Bi-Weekly</span> Brief</h1>
+  <p id="d-subtitle" style="font-size:19px;line-height:1.5;color:var(--aid-slate);margin:0;max-width:720px;text-wrap:pretty"></p>
+  <div style="display:flex;flex-wrap:wrap;gap:14px;margin-top:30px">
+    <div style="background:#fff;border:2px solid var(--aid-ink);border-radius:14px;padding:16px 22px;box-shadow:5px 5px 0 var(--aid-blue);min-width:118px">
+      <div id="stat-updates" style="font-family:'Playfair Display',serif;font-weight:800;font-size:44px;line-height:1;color:var(--aid-ink)"></div>
+      <div style="font-family:'Courier Prime',monospace;font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--aid-mute);margin-top:6px">updates</div>
+    </div>
+    <div style="background:#fff;border:2px solid var(--aid-ink);border-radius:14px;padding:16px 22px;box-shadow:5px 5px 0 var(--aid-pink);min-width:118px">
+      <div id="stat-platforms" style="font-family:'Playfair Display',serif;font-weight:800;font-size:44px;line-height:1;color:var(--aid-ink)"></div>
+      <div style="font-family:'Courier Prime',monospace;font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--aid-mute);margin-top:6px">platforms</div>
+    </div>
+    <div style="background:#fff;border:2px solid var(--aid-ink);border-radius:14px;padding:16px 22px;box-shadow:5px 5px 0 var(--aid-lime);min-width:118px">
+      <div id="stat-readmin" style="font-family:'Playfair Display',serif;font-weight:800;font-size:44px;line-height:1;color:var(--aid-ink)"></div>
+      <div style="font-family:'Courier Prime',monospace;font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--aid-mute);margin-top:6px">min read</div>
+    </div>
+  </div>
+  <img id="dec-hero-1" class="stk-in" src="../assets/stickers/bandage-formula-pink.png" alt="" style="position:absolute;right:6px;top:84px;width:220px;--r:-8deg;animation:floaty 6.5s ease-in-out infinite;filter:drop-shadow(0 14px 20px rgba(0,0,0,.18))">
+  <img id="dec-hero-2" class="stk-in" src="../assets/stickers/thumbs-up-blue-pink.png" alt="" style="position:absolute;right:250px;top:246px;width:64px;--r:8deg;animation:floaty 5.5s ease-in-out infinite;filter:drop-shadow(0 8px 12px rgba(0,0,0,.16))">
+</section>
+
+<!-- ══ UPDATES ══ -->
+<main id="updates" style="max-width:1120px;margin:0 auto;padding:48px 32px 20px">
+  <p id="d-team-empty" class="empty" style="display:none;margin:0 0 40px"></p>
+  <div id="d-body"></div>
+</main>
+
+<!-- ══ EDITIONS STRIP (every other edition, newest first; hidden if there are none) ══ -->
+<section id="d-archive-section" style="max-width:1120px;margin:0 auto;padding:10px 32px 30px;display:none">
+  <div style="display:flex;align-items:center;gap:12px;margin-bottom:18px">
+    <img id="dec-archive" class="stk-static" src="../assets/stickers/folder-star-blue.png" alt="" style="width:40px">
+    <h2 style="font-family:'Playfair Display',serif;font-weight:800;font-size:26px;margin:0">Other editions</h2>
+  </div>
+  <div id="d-archive" style="display:flex;gap:12px;flex-wrap:wrap"></div>
+  <button id="d-archive-more" type="button" aria-expanded="false" style="display:none">View all editions</button>
+</section>
+
+<!-- ══ SIGN-OFF ══ -->
+<section class="reveal" style="max-width:1120px;margin:0 auto;padding:20px 32px 70px">
+  <div class="signoff-card" style="background:var(--aid-blue);border:2px solid var(--aid-ink);border-radius:22px;padding:56px 46px;box-shadow:12px 14px 0 var(--aid-ink);position:relative;overflow:hidden;text-align:center">
+    <div style="font-family:'Courier Prime',monospace;font-size:12px;letter-spacing:.18em;text-transform:uppercase;color:var(--aid-lime);margin-bottom:16px">That's a wrap</div>
+    <h2 style="font-family:'Playfair Display',serif;font-weight:800;font-size:clamp(32px,4.4vw,44px);line-height:1.05;color:#fff;margin:0 auto 14px;max-width:720px" id="wrap-title">Spot something worth testing? <br>Share it in the channel!</h2>
+    <p style="color:rgba(255,255,255,.82);font-size:16px;line-height:1.55;margin:0 auto;max-width:520px">Hope this was useful.<br>See you in two weeks✨</p>
+    <img id="dec-signoff-1" class="stk-in" src="../assets/stickers/thumbs-up-green-blue.png" alt="" style="position:absolute;left:44px;bottom:15px;width:104px;--r:-9deg;animation:floaty 6s ease-in-out infinite;filter:drop-shadow(0 10px 16px rgba(0,0,0,.28))">
+    <img id="dec-signoff-2" class="stk-in" src="../assets/stickers/rainbow.png" alt="" style="position:absolute;right:38px;top:34px;width:120px;--r:7deg;animation:floaty 7s ease-in-out infinite;filter:drop-shadow(0 8px 12px rgba(0,0,0,.2))">
+  </div>
+</section>
+
+<!-- ══ FOOTER ══ -->
+<footer style="border-top:2px solid var(--aid-ink);background:#f4f1ea">
+  <!-- Three columns: edition facts left, credit centred, brand right. -->
+  <div class="foot-row" style="max-width:1120px;margin:0 auto;padding:28px 32px;display:grid;grid-template-columns:1fr auto 1fr;gap:16px;align-items:center;font-family:'Courier Prime',monospace;font-size:12px;color:var(--aid-mute)">
+    <span id="d-footer" style="justify-self:start"></span>
+    <span id="d-credit" style="justify-self:center;text-align:center"></span>
+    <span style="justify-self:end;text-align:right">AI Digital · Ad Platform News Digest</span>
+  </div>
+</footer>
+
+</div>
+
+<!-- ─────────────────────────────────────────────────────────────────────────
+     DECK_DATA — Routine 2 replaces the contents of this script block.
+     Required:
+     {
+       "period_label": "Jul 7 – Jul 21, 2026",   // window covered
+       "generated": "2026-07-21",                  // ISO date deck was built
+       "platforms": [                              // ordered; empty ones omitted
+         {
+           "name": "Google Ads",                   // display name (e.g. "Microsoft Programmatic")
+           "team": "search",                       // search | social | programmatic — which filter it sits under
+           "items": [
+             {
+               "title": "…",
+               "url": "https://…",
+               "source": "Google Ads & Commerce Blog",
+               "published": "2026-07-14",
+               "category": "feature",              // feature|beta|policy|deprecation|measurement|api|other
+               "impact": "high",                   // high|medium|low
+               "summary": "2–3 sentences."
+             }
+           ]
+         }
+       ]
+     }
+     The feed shows teams in the order Search → Social → Programmatic, each under its
+     own "<Team> News" heading in All news; within a team, platforms keep the order
+     given here. Items within a platform should be ordered high -> medium -> low.
+     A platform without `team` is placed by its name (Meta/TikTok/LinkedIn = social,
+     The Trade Desk/DV360/Amazon DSP/…Programmatic/CTV = programmatic, else search).
+
+     Optional (omit any/all, the deck degrades gracefully):
+       "edition_no":     14,                    // shown as "No. 14 · <period_label>"; omitted -> just period_label
+       "subtitles":      { "all":"…", "search":"…", "social":"…", "programmatic":"…" }
+                                                // hero subhead, follows the news filter. `all` = one top story per
+                                                //   team; `<team>` = that team's top stories. A missing key falls
+                                                //   back to `all`.
+       "subtitle":       "…",                   // older single subhead, used when `subtitles` is absent; falls back
+                                                //   to "Updates published <period_label>"
+       "read_minutes":   5,                     // falls back to an estimate from item count
+       "author":         "Ivan Potekhin",       // footer credit ("Made for MPO Team with 💜 by …"); falls back to "Ivan Potekhin"
+       "archive":        [{ "no":13,"label":"Jun 22 – Jul 5","url":"deck-2026-07-05.html" }]  // FALLBACK for the editions strip; BARE filename (no decks/ prefix). At view time the
+                                                //   strip prefers the live registry data/editions.json (same origin), which is what lets an
+                                                //   already-published deck link FORWARD to editions released after it. This array is only used
+                                                //   when that read fails (opened from disk, offline), so keep supplying it: prior editions only.
+     There is no TL;DR block any more (removed with the programmatic team, 2026-10);
+     a `tldr` field is ignored.
+
+     TRANSLATIONS (optional; the header language pill offers EN / RU / ES / SR).
+     English is the base language and is always what `subtitles`/`title`/`summary`
+     hold. Routine 2 pre-translates at build time — there is no runtime API — and
+     supplies EXACTLY THREE things per language: the hero subtitles, card titles
+     and card summaries. Everything else on the page is fixed English chrome.
+     Serbian is written in LATIN script (`sr`). A missing language, item or field
+     silently falls back to English, so pre-i18n decks still render.
+       "subtitles_i18n": { "ru":{ "all":"…","search":"…","social":"…","programmatic":"…" }, "es":{…}, "sr":{…} }
+       "subtitle_i18n":  { "ru":"…", "es":"…", "sr":"…" }   // only with the older single `subtitle`
+       …and on each item:
+       "i18n": { "ru":{"title":"…","summary":"…"}, "es":{…}, "sr":{…} }
+     Deep link with ?lang=ru|es|sr and ?team=search|social|programmatic (they compose).
+     The URL is the ONLY source of either: no param always opens English / All news,
+     and nothing is stored, so a shared link renders the same for everyone.
+  ────────────────────────────────────────────────────────────────────────── -->
+  <script id="deck-data" type="application/json">
+{
+  "period_label": "Dec 10 – Dec 23, 2026",
+  "generated": "2026-12-23",
+  "edition_no": 11,
+  "author": "Ivan Potekhin",
+  "subtitles": {
+    "all": "Smart Bidding Exploration starts steering Shopping campaigns in Google Ads portfolios, Meta's new Muse models will generate images and video in its ad tools, and Amazon gives its legacy DSP campaign builder until the end of March.",
+    "search": "Smart Bidding Exploration reaches Shopping campaigns in Google Ads portfolios, Google pins a contact banner over landing pages opened from its app, and ChatGPT ads stay away from sensitive health, legal and financial chats.",
+    "social": "Meta's Muse models will generate images and video in Advantage+ creative and Ads Creative Studio, LinkedIn adds ABM company-engagement segments and a Nurture Audience, and LinkedIn Audience Network shifts to higher-quality placements.",
+    "programmatic": "Amazon's legacy DSP campaign builder stays only until the end of March as DVA+ opens in beta, The Trade Desk retires Solimar on February 2, and Prime Video interactive ads extend to phones and tablets."
+  },
+  "subtitles_i18n": {
+    "ru": {
+      "all": "Smart Bidding Exploration начинает управлять ставками торговых кампаний в портфелях Google Ads, новые модели Muse от Meta будут генерировать изображения и видео в её рекламных инструментах, а старый конструктор кампаний Amazon DSP проработает только до конца марта.",
+      "search": "Smart Bidding Exploration распространяется на торговые кампании в портфелях Google Ads, Google закрепляет баннер с кнопками связи поверх посадочных страниц, открытых из своего приложения, а реклама ChatGPT перестаёт показываться рядом с чувствительными разговорами о здоровье, праве и финансах.",
+      "social": "Модели Muse от Meta будут генерировать изображения и видео в Advantage+ creative и Ads Creative Studio, LinkedIn добавляет ABM-сегменты по вовлечённости компаний и Nurture Audience, а LinkedIn Audience Network переходит на более качественные площадки.",
+      "programmatic": "Старый конструктор кампаний Amazon DSP останется только до конца марта, пока DVA+ открывается в бете, The Trade Desk отключает Solimar 2 февраля, а интерактивная реклама Prime Video приходит на телефоны и планшеты."
+    },
+    "es": {
+      "all": "Smart Bidding Exploration empieza a guiar las pujas de las campañas de Shopping en las carteras de Google Ads, los nuevos modelos Muse de Meta generarán imágenes y vídeos en sus herramientas publicitarias y Amazon mantiene su creador de campañas heredado de DSP solo hasta finales de marzo.",
+      "search": "Smart Bidding Exploration llega a las campañas de Shopping en las carteras de Google Ads, Google fija un banner de contacto sobre las páginas de destino abiertas desde su app y los anuncios de ChatGPT se alejan de los chats sensibles sobre salud, temas legales y finanzas.",
+      "social": "Los modelos Muse de Meta generarán imágenes y vídeos en Advantage+ creative y Ads Creative Studio, LinkedIn añade segmentos ABM por interacción de empresas y una Nurture Audience, y LinkedIn Audience Network se desplaza hacia ubicaciones de más calidad.",
+      "programmatic": "El creador de campañas heredado de Amazon DSP solo seguirá hasta finales de marzo mientras DVA+ se abre en beta, The Trade Desk retira Solimar el 2 de febrero y los anuncios interactivos de Prime Video llegan a móviles y tabletas."
+    },
+    "sr": {
+      "all": "Smart Bidding Exploration počinje da upravlja licitiranjem Shopping kampanja u Google Ads portfolijima, novi Meta Muse modeli generisaće slike i video u njenim oglasnim alatima, a Amazon stari alat za kreiranje DSP kampanja zadržava samo do kraja marta.",
+      "search": "Smart Bidding Exploration stiže do Shopping kampanja u Google Ads portfolijima, Google postavlja baner za kontakt preko odredišnih stranica otvorenih iz svoje aplikacije, a ChatGPT oglasi se više ne prikazuju uz osetljive razgovore o zdravlju, pravu i finansijama.",
+      "social": "Meta Muse modeli generisaće slike i video u Advantage+ creative i Ads Creative Studio, LinkedIn dodaje ABM segmente prema angažovanju kompanija i Nurture Audience, a LinkedIn Audience Network prelazi na kvalitetnije plasmane.",
+      "programmatic": "Stari alat za kreiranje Amazon DSP kampanja ostaje samo do kraja marta dok se DVA+ otvara u beti, The Trade Desk gasi Solimar 2. februara, a interaktivni Prime Video oglasi stižu na telefone i tablete."
+    }
+  },
+  "archive": [
+    {
+      "no": 1,
+      "label": "Jul 22 – Aug 5, 2026",
+      "url": "deck-2026-08-05.html"
+    },
+    {
+      "no": 2,
+      "label": "Aug 6 – Aug 19, 2026",
+      "url": "deck-2026-08-19.html"
+    },
+    {
+      "no": 3,
+      "label": "Aug 20 – Sep 2, 2026",
+      "url": "deck-2026-09-02.html"
+    },
+    {
+      "no": 4,
+      "label": "Sep 3 – Sep 16, 2026",
+      "url": "deck-2026-09-16.html"
+    },
+    {
+      "no": 5,
+      "label": "Sep 17 – Sep 30, 2026",
+      "url": "deck-2026-09-30.html"
+    },
+    {
+      "no": 6,
+      "label": "Oct 1 – Oct 14, 2026",
+      "url": "deck-2026-10-14.html"
+    },
+    {
+      "no": 7,
+      "label": "Oct 15 – Oct 28, 2026",
+      "url": "deck-2026-10-28.html"
+    },
+    {
+      "no": 8,
+      "label": "Oct 29 – Nov 11, 2026",
+      "url": "deck-2026-11-11.html"
+    },
+    {
+      "no": 9,
+      "label": "Nov 12 – Nov 25, 2026",
+      "url": "deck-2026-11-25.html"
+    },
+    {
+      "no": 10,
+      "label": "Nov 26 – Dec 9, 2026",
+      "url": "deck-2026-12-09.html"
+    }
+  ],
+  "platforms": [
+    {
+      "name": "Google Ads",
+      "team": "search",
+      "items": [
+        {
+          "title": "Smart Bidding Exploration will apply to Shopping campaigns in portfolio strategies from January 18",
+          "url": "https://ppcnewsfeed.com/ppc-news/2026-12/smart-bidding-exploration-to-affect-shopping-campaigns-2027/",
+          "source": "PPC News Feed",
+          "published": "2026-12-17",
+          "category": "feature",
+          "impact": "high",
+          "summary": "Google emailed advertisers that from January 18, 2027 Shopping campaigns inside portfolio bid strategies will use the portfolio's Smart Bidding Exploration settings, including its target ROAS tolerance — until now it applied only to the Search campaigns in a portfolio. A portfolio at 200% tROAS with a 10% tolerance will bid Shopping to an effective 180%; review portfolios with Exploration before the date (the help page had not yet been updated).",
+          "i18n": {
+            "ru": {
+              "title": "С 18 января Smart Bidding Exploration начнёт действовать и на торговые кампании в портфельных стратегиях",
+              "summary": "Google разослал рекламодателям письмо: с 18 января 2027 года торговые кампании, входящие в портфельные стратегии назначения ставок, будут использовать настройки Smart Bidding Exploration этого портфеля, включая допуск по целевой рентабельности расходов на рекламу (tROAS), — до сих пор они применялись только к поисковым кампаниям портфеля. Если у портфеля tROAS 200% и допуск 10%, ставки для Shopping фактически будут рассчитываться под 180%; проверьте портфели с Exploration до этой даты (справка Google пока не обновлена)."
+            },
+            "es": {
+              "title": "Desde el 18 de enero, Smart Bidding Exploration se aplicará también a las campañas de Shopping en estrategias de cartera",
+              "summary": "Google ha avisado por correo a los anunciantes de que, a partir del 18 de enero de 2027, las campañas de Shopping incluidas en estrategias de puja de cartera usarán la configuración de Smart Bidding Exploration de la cartera, incluida su tolerancia de ROAS objetivo; hasta ahora solo se aplicaba a las campañas de búsqueda de la cartera. Una cartera con un tROAS del 200 % y una tolerancia del 10 % pujará en Shopping con un objetivo efectivo del 180 %: revise las carteras con Exploration antes de esa fecha (la página de ayuda aún no se ha actualizado)."
+            },
+            "sr": {
+              "title": "Od 18. januara Smart Bidding Exploration važi i za Shopping kampanje u portfolio strategijama",
+              "summary": "Google je mejlom obavestio oglašivače da će od 18. januara 2027. Shopping kampanje unutar portfolio strategija licitiranja koristiti Smart Bidding Exploration podešavanja tog portfolija, uključujući toleranciju za ciljni ROAS — do sada su se ona primenjivala samo na Search kampanje u portfoliju. Portfolio sa tROAS od 200% i tolerancijom od 10% licitiraće za Shopping prema efektivnih 180%; proverite portfolije sa uključenim Exploration pre tog datuma (stranica pomoći još nije ažurirana)."
+            }
+          }
+        },
+        {
+          "title": "Featured actions (beta): a Google banner with Call / WhatsApp / Request demo over landing pages opened from the Google app",
+          "url": "https://ppc.land/googles-search-app-pins-its-own-contact-banner-over-advertisers-pages/",
+          "source": "PPC Land — Pulse",
+          "published": "2026-12-06",
+          "category": "beta",
+          "impact": "high",
+          "summary": "Google Ads documented featured actions, a beta that shows a Google-branded 'Sponsored' banner at the top of the landing page when a Search ad is tapped in the Google Search app, with one dynamically chosen action such as Call, WhatsApp or Request demo. It is on by default for campaigns that bid toward calls, messages or lead forms and must be turned off per action type; there is no extra charge, leads are tracked without site tags, and the help page doesn't say how they show in reports.",
+          "i18n": {
+            "ru": {
+              "title": "Featured actions (бета): баннер Google с кнопками Call / WhatsApp / Request demo поверх посадочных страниц, открытых из приложения Google",
+              "summary": "Google Ads описал в справке бета-функцию featured actions: когда пользователь нажимает на поисковое объявление в приложении Google, вверху посадочной страницы появляется баннер Google с пометкой «Sponsored» и одной автоматически выбранной кнопкой — например, Call, WhatsApp или Request demo. Функция включена по умолчанию в кампаниях, где ставки назначаются на звонки, сообщения или формы для лидов, и отключать её нужно отдельно для каждого типа действия; дополнительной платы нет, лиды отслеживаются без тегов на сайте, а как они отображаются в отчётах, в справке не сказано."
+            },
+            "es": {
+              "title": "Featured actions (beta): un banner de Google con Call / WhatsApp / Request demo sobre las páginas de destino abiertas desde la app de Google",
+              "summary": "Google Ads ha documentado featured actions, una beta que, cuando se toca un anuncio de búsqueda en la app de Google, muestra en la parte superior de la página de destino un banner de Google marcado como «Sponsored» con una sola acción elegida dinámicamente, como Call, WhatsApp o Request demo. Viene activada por defecto en las campañas que pujan por llamadas, mensajes o formularios de clientes potenciales y hay que desactivarla para cada tipo de acción; no tiene coste adicional, los leads se registran sin etiquetas en el sitio y la página de ayuda no indica cómo aparecen en los informes."
+            },
+            "sr": {
+              "title": "Featured actions (beta): Google baner sa Call / WhatsApp / Request demo preko odredišnih stranica otvorenih iz Google aplikacije",
+              "summary": "Google Ads je dokumentovao featured actions, beta funkciju koja, kada korisnik dodirne Search oglas u Google aplikaciji, na vrhu odredišne stranice prikazuje Google baner označen sa „Sponsored“ i jednom dinamički izabranom akcijom, kao što su Call, WhatsApp ili Request demo. Podrazumevano je uključena u kampanjama koje licitiraju za pozive, poruke ili obrasce za potencijalne klijente i mora se isključiti posebno za svaki tip akcije; nema dodatne naplate, leadovi se prate bez tagova na sajtu, a na stranici pomoći ne piše kako se prikazuju u izveštajima."
+            }
+          }
+        },
+        {
+          "title": "Real-Time Policy Reviews approve compliant responsive search ads the moment they are saved",
+          "url": "https://ppcnewsfeed.com/ppc-news/2026-12/real-time-policy-reviews-speed-up-google-ads-approval/",
+          "source": "PPC News Feed",
+          "published": "2026-12-19",
+          "category": "feature",
+          "impact": "medium",
+          "summary": "Google launched Real-Time Policy Reviews for RSAs: editorial issues such as typos and capitalization are flagged while headlines and descriptions are written, and on save the ad gets an immediate policy decision, so compliant ads can serve almost at once. It covers RSA text assets first, with Performance Max and Demand Gen to follow.",
+          "i18n": {
+            "ru": {
+              "title": "Real-Time Policy Reviews одобряет адаптивные поисковые объявления без нарушений сразу после сохранения",
+              "summary": "Google запустил Real-Time Policy Reviews для адаптивных поисковых объявлений: редакционные ошибки вроде опечаток и неправильных заглавных букв подсвечиваются ещё во время написания заголовков и описаний, а при сохранении объявление сразу получает решение по правилам, так что объявления без нарушений могут начать показываться почти мгновенно. Сначала проверка работает для текстовых объектов RSA, позже её распространят на Performance Max и Demand Gen."
+            },
+            "es": {
+              "title": "Real-Time Policy Reviews aprueba los anuncios de búsqueda adaptables que cumplen las políticas en cuanto se guardan",
+              "summary": "Google ha lanzado Real-Time Policy Reviews para los anuncios de búsqueda adaptables: los problemas editoriales, como erratas o mayúsculas incorrectas, se señalan mientras se redactan los títulos y las descripciones, y al guardar el anuncio recibe una decisión de política inmediata, de modo que los anuncios que cumplen pueden publicarse casi al instante. Primero cubre los recursos de texto de los RSA; después llegarán Performance Max y Demand Gen."
+            },
+            "sr": {
+              "title": "Real-Time Policy Reviews odobrava prilagodljive oglase za pretragu bez prekršaja čim se sačuvaju",
+              "summary": "Google je pokrenuo Real-Time Policy Reviews za prilagodljive oglase za pretragu: uredničke greške, poput slovnih grešaka i pogrešnih velikih slova, označavaju se još dok se pišu naslovi i opisi, a pri čuvanju oglas odmah dobija odluku po pravilima, pa oglasi bez prekršaja mogu da se prikazuju gotovo odmah. Za početak važi za tekstualne elemente RSA oglasa, a slede Performance Max i Demand Gen."
+            }
+          }
+        },
+        {
+          "title": "RSAs can now show one callout, site name or domain URL as a headline",
+          "url": "https://www.seroundtable.com/google-ads-callouts-site-names-urls-42775.html",
+          "source": "Search Engine Roundtable — Google Ads",
+          "published": "2026-12-16",
+          "category": "feature",
+          "impact": "medium",
+          "summary": "Google updated its responsive search ads documentation: up to one callout, site name or domain URL can now serve as a headline, and Google AI may move that asset to the start of a description if it predicts better performance. The dynamic callouts page likewise says they can appear in Headline 1–3; pin manual headlines or opt out of dynamic callouts to keep control.",
+          "i18n": {
+            "ru": {
+              "title": "Адаптивные поисковые объявления теперь могут показывать уточнение, название сайта или домен в качестве заголовка",
+              "summary": "Google обновил справку по адаптивным поисковым объявлениям: теперь одно уточнение, название сайта или URL домена может показываться в качестве заголовка, а ИИ Google может перенести этот объект в начало описания, если прогнозирует более высокую эффективность. На странице о динамических уточнениях также сказано, что они могут появляться в заголовках 1–3; чтобы сохранить контроль, закрепляйте собственные заголовки или отключите динамические уточнения."
+            },
+            "es": {
+              "title": "Los RSA ya pueden mostrar como título un texto destacado, el nombre del sitio o la URL del dominio",
+              "summary": "Google ha actualizado la documentación de los anuncios de búsqueda adaptables: ahora un texto destacado, el nombre del sitio o la URL del dominio puede mostrarse como título, y la IA de Google puede mover ese recurso al inicio de una descripción si prevé un mejor rendimiento. La página de textos destacados dinámicos indica también que pueden aparecer en los títulos 1 a 3; fije sus propios títulos o desactive los textos destacados dinámicos para mantener el control."
+            },
+            "sr": {
+              "title": "RSA oglasi sada mogu da prikažu jedan callout, naziv sajta ili URL domena kao naslov",
+              "summary": "Google je ažurirao dokumentaciju za prilagodljive oglase za pretragu: sada se jedan callout, naziv sajta ili URL domena može prikazati kao naslov, a Google AI može da premesti taj element na početak opisa ako predviđa bolji učinak. Stranica o dinamičkim callout elementima takođe navodi da se oni mogu pojaviti u naslovima 1–3; da biste zadržali kontrolu, zakačite sopstvene naslove ili isključite dinamičke callout elemente."
+            }
+          }
+        },
+        {
+          "title": "Google Ads adds a Search insights report combining search terms, ad copy and landing pages",
+          "url": "https://ppcnewsfeed.com/ppc-news/2026-12/google-ads-search-insights-report-shows-unified-data-view/",
+          "source": "PPC News Feed",
+          "published": "2026-12-13",
+          "category": "measurement",
+          "impact": "medium",
+          "summary": "A new Search insights report for Search, AI Max for Search and Performance Max shows four tabs — how searches matched ads, what people searched, which ad copy and assets showed, and where people landed — and flags traffic influenced by Google AI (matched searches, text customization, expanded URLs). It gives one view for judging what AI Max and PMax automation is doing.",
+          "i18n": {
+            "ru": {
+              "title": "В Google Ads появился отчёт Search insights: поисковые запросы, тексты объявлений и посадочные страницы в одном месте",
+              "summary": "Новый отчёт Search insights для поисковых кампаний, AI Max for Search и Performance Max состоит из четырёх вкладок — как запросы сопоставлялись с объявлениями, что именно искали пользователи, какие тексты и объекты показывались и на какие страницы попадали люди — и отдельно помечает трафик, на который повлиял ИИ Google (сопоставленные запросы, настройка текста, расширенные URL). Так в одном окне можно оценить, что делает автоматизация AI Max и PMax."
+            },
+            "es": {
+              "title": "Google Ads añade el informe Search insights, que reúne términos de búsqueda, textos de anuncios y páginas de destino",
+              "summary": "El nuevo informe Search insights para campañas de búsqueda, AI Max for Search y Performance Max tiene cuatro pestañas —cómo se emparejaron las búsquedas con los anuncios, qué buscó la gente, qué textos y recursos se mostraron y a qué páginas llegaron los usuarios— y marca el tráfico en el que influyó la IA de Google (búsquedas emparejadas, personalización de texto, URLs ampliadas). Ofrece una sola vista para evaluar qué está haciendo la automatización de AI Max y PMax."
+            },
+            "sr": {
+              "title": "Google Ads dodaje izveštaj Search insights koji objedinjuje termine pretrage, tekst oglasa i odredišne stranice",
+              "summary": "Novi izveštaj Search insights za Search kampanje, AI Max for Search i Performance Max ima četiri kartice — kako su pretrage uparene sa oglasima, šta su ljudi tražili, koji tekstovi i elementi oglasa su prikazani i na koje stranice su korisnici stigli — i označava saobraćaj na koji je uticao Google AI (uparene pretrage, prilagođavanje teksta, prošireni URL-ovi). Tako na jednom mestu možete proceniti šta radi automatizacija u AI Max i PMax kampanjama."
+            }
+          }
+        },
+        {
+          "title": "Google Ads fixes a months-long Google forwarding number bug that hid calls from reporting",
+          "url": "https://www.seroundtable.com/google-ads-forwarding-numbers-bug-42728.html",
+          "source": "Search Engine Roundtable — Google Ads",
+          "published": "2026-12-10",
+          "category": "measurement",
+          "impact": "medium",
+          "summary": "A global bug since at least July meant calls through Google forwarding numbers often did not appear in call reporting, and their conversions were not reported or used by bidding. Google has fixed it and updated the call-reporting help page with bidding guidance for accounts that turn call reporting off and with how long forwarding numbers stay linked to a business.",
+          "i18n": {
+            "ru": {
+              "title": "Google Ads исправил многомесячную ошибку с номерами переадресации Google, из-за которой звонки пропадали из отчётов",
+              "summary": "Из-за глобальной ошибки, существовавшей как минимум с июля, звонки через номера переадресации Google часто не попадали в отчёты о звонках, а их конверсии не отображались и не учитывались при назначении ставок. Google исправил ошибку и дополнил справку об отчётах о звонках рекомендациями по ставкам для аккаунтов, где эти отчёты отключены, и сведениями о том, как долго номер переадресации остаётся закреплён за компанией."
+            },
+            "es": {
+              "title": "Google Ads corrige un error de meses con los números de desvío de Google que ocultaba llamadas en los informes",
+              "summary": "Por un error global presente al menos desde julio, las llamadas a través de números de desvío de Google a menudo no aparecían en los informes de llamadas, y sus conversiones no se registraban ni se usaban en las pujas. Google lo ha corregido y ha actualizado la página de ayuda de informes de llamadas con recomendaciones de puja para las cuentas que los desactivan y con cuánto tiempo siguen vinculados los números de desvío a una empresa."
+            },
+            "sr": {
+              "title": "Google Ads ispravio višemesečnu grešku sa Google brojevima za prosleđivanje zbog koje su pozivi nestajali iz izveštaja",
+              "summary": "Zbog globalne greške prisutne najmanje od jula, pozivi preko Google brojeva za prosleđivanje često se nisu pojavljivali u izveštajima o pozivima, a njihove konverzije nisu prikazivane niti korišćene za licitiranje. Google je grešku ispravio i dopunio stranicu pomoći o izveštavanju o pozivima smernicama za licitiranje u nalozima koji ga isključe, kao i informacijom koliko dugo broj za prosleđivanje ostaje povezan sa firmom."
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Microsoft Advertising",
+      "team": "search",
+      "items": [
+        {
+          "title": "Microsoft Advertising bans all gambling ads in Australia except lotteries",
+          "url": "https://ppcnewsfeed.com/ppc-news/2026-12/gambling-policy-update-restricts-activities-in-australia/",
+          "source": "PPC News Feed",
+          "published": "2026-12-19",
+          "category": "policy",
+          "impact": "medium",
+          "summary": "Microsoft revised its Gambling and Games policy for Australia: all forms of gambling advertising are now prohibited there, with lotteries the only exception. Gambling advertisers targeting Australia should expect disapprovals.",
+          "i18n": {
+            "ru": {
+              "title": "Microsoft Advertising запрещает в Австралии любую рекламу азартных игр, кроме лотерей",
+              "summary": "Microsoft пересмотрел правила Gambling and Games для Австралии: теперь там запрещена реклама азартных игр в любом виде, исключение сделано только для лотерей. Рекламодателям из этой категории, которые таргетируются на Австралию, стоит ожидать отклонения объявлений."
+            },
+            "es": {
+              "title": "Microsoft Advertising prohíbe en Australia todos los anuncios de juegos de azar salvo las loterías",
+              "summary": "Microsoft ha revisado su política Gambling and Games para Australia: allí queda prohibida cualquier forma de publicidad de juegos de azar, con las loterías como única excepción. Los anunciantes de juego que se dirigen a Australia deben contar con anuncios rechazados."
+            },
+            "sr": {
+              "title": "Microsoft Advertising zabranjuje sve oglase za igre na sreću u Australiji, osim lutrija",
+              "summary": "Microsoft je revidirao pravila Gambling and Games za Australiju: tamo je sada zabranjen svaki oblik oglašavanja igara na sreću, a jedini izuzetak su lutrije. Oglašivači iz ove kategorije koji ciljaju Australiju treba da očekuju odbijene oglase."
+            }
+          }
+        },
+        {
+          "title": "Microsoft names the campaigns that serve in Discover and on Pinterest; PMax device targeting is rolling out",
+          "url": "https://ppc.land/microsoft-names-the-campaigns-that-reach-pinterest-and-its-discover-feed/",
+          "source": "PPC Land — Pulse",
+          "published": "2026-12-12",
+          "category": "feature",
+          "impact": "medium",
+          "summary": "Microsoft's December product newsletter says Discover (the new Edge/Windows content feed) is reached through Performance Max, Audience and Standard Search/Shopping campaigns that extend into display placements, and spells out which campaigns reach Pinterest. It also places AI Max URL inclusions at ad-group level and describes Performance Max device targeting as actively rolling out; the AI Max search-term landing-page report is still rolling out.",
+          "i18n": {
+            "ru": {
+              "title": "Microsoft уточнил, какие кампании показываются в Discover и на Pinterest; таргетинг по устройствам в PMax уже внедряется",
+              "summary": "В декабрьской рассылке о продуктах Microsoft пишет, что в Discover — новую ленту контента в Edge и Windows — можно попасть через кампании Performance Max и Audience, а также через стандартные поисковые и торговые кампании, расширенные на медийные места размещения; там же перечислено, какие кампании показываются на Pinterest. Кроме того, включение URL в AI Max задаётся на уровне группы объявлений, таргетинг по устройствам в Performance Max активно внедряется, а отчёт AI Max о посадочных страницах по поисковым запросам пока ещё раскатывается."
+            },
+            "es": {
+              "title": "Microsoft detalla qué campañas se muestran en Discover y en Pinterest; la segmentación por dispositivo en PMax ya se está implantando",
+              "summary": "El boletín de producto de diciembre de Microsoft explica que a Discover —el nuevo feed de contenidos de Edge y Windows— se llega con campañas de Performance Max y de Audience, y con campañas estándar de búsqueda o Shopping que se amplían a ubicaciones de display, y detalla qué campañas llegan a Pinterest. Además, sitúa las inclusiones de URL de AI Max a nivel de grupo de anuncios y describe la segmentación por dispositivo de Performance Max como en pleno despliegue; el informe de páginas de destino por término de búsqueda de AI Max sigue implantándose."
+            },
+            "sr": {
+              "title": "Microsoft navodi koje se kampanje prikazuju u Discover feedu i na Pinterestu; ciljanje po uređajima u PMax se uvodi",
+              "summary": "U decembarskom biltenu o proizvodima Microsoft navodi da se do Discover feeda — novog feeda sadržaja u Edge-u i Windows-u — dolazi preko Performance Max i Audience kampanja, kao i standardnih Search i Shopping kampanja koje se proširuju na display plasmane, i precizira koje kampanje stižu do Pinteresta. Takođe, uključivanje URL-ova u AI Max podešava se na nivou grupe oglasa, ciljanje po uređajima u Performance Max se aktivno uvodi, a AI Max izveštaj o odredišnim stranicama po terminima pretrage još se postepeno uvodi."
+            }
+          }
+        },
+        {
+          "title": "Microsoft Copilot audience generation is generally available outside the US",
+          "url": "https://ppcnewsfeed.com/ppc-news/2026-12/microsoft-copilot-tool-generates-audiences/",
+          "source": "PPC News Feed",
+          "published": "2026-12-11",
+          "category": "feature",
+          "impact": "medium",
+          "summary": "Copilot audience generation, which turns a plain-language description into ready-to-use targeting, is GA in Australia, Canada, India, Ireland, New Zealand, Scotland and the UK; US pilot sign-ups are open until January. It is not available for restricted and sensitive categories (gambling, adult, health & wellness, pharma).",
+          "i18n": {
+            "ru": {
+              "title": "Генерация аудиторий в Microsoft Copilot стала общедоступной за пределами США",
+              "summary": "Copilot audience generation, которая превращает описание аудитории обычными словами в готовый таргетинг, стала общедоступной в Австралии, Канаде, Индии, Ирландии, Новой Зеландии, Шотландии и Великобритании; заявки на пилот в США принимаются до января. Для ограниченных и чувствительных категорий (азартные игры, контент для взрослых, здоровье и велнес, фармацевтика) функция недоступна."
+            },
+            "es": {
+              "title": "La generación de audiencias con Copilot de Microsoft ya está disponible para todos fuera de EE. UU.",
+              "summary": "Copilot audience generation, que convierte una descripción en lenguaje natural en una segmentación lista para usar, ya está disponible de forma general en Australia, Canadá, India, Irlanda, Nueva Zelanda, Escocia y el Reino Unido; las inscripciones al piloto en EE. UU. siguen abiertas hasta enero. No está disponible para categorías restringidas y sensibles (juegos de azar, contenido para adultos, salud y bienestar, farmacéuticas)."
+            },
+            "sr": {
+              "title": "Generisanje publike pomoću Microsoft Copilota opšte je dostupno van SAD",
+              "summary": "Copilot audience generation, koji opis publike običnim rečima pretvara u ciljanje spremno za upotrebu, opšte je dostupan u Australiji, Kanadi, Indiji, Irskoj, Novom Zelandu, Škotskoj i Velikoj Britaniji; prijave za pilot u SAD otvorene su do januara. Nije dostupan za ograničene i osetljive kategorije (igre na sreću, sadržaj za odrasle, zdravlje i wellness, farmaceutski proizvodi)."
+            }
+          }
+        },
+        {
+          "title": "Microsoft Advertising updates its Product Ads policy on checkout and product availability",
+          "url": "https://ppcnewsfeed.com/ppc-news/2026-12/microsoft-updates-product-ads-policy-on-checkout-availability/",
+          "source": "PPC News Feed",
+          "published": "2026-12-13",
+          "category": "policy",
+          "impact": "low",
+          "summary": "The December 2026 Product Ads policy update clarifies that advertised products must actually be available and purchasable through checkout as presented to each customer. Shopping advertisers should check that availability claims in feeds match what the checkout delivers.",
+          "i18n": {
+            "ru": {
+              "title": "Microsoft Advertising обновил правила Product Ads о наличии товара и оформлении заказа",
+              "summary": "Декабрьское обновление правил Product Ads уточняет: рекламируемые товары должны быть реально в наличии и доступны для покупки при оформлении заказа именно в том виде, в каком их видит каждый покупатель. Рекламодателям торговых кампаний стоит проверить, что данные о наличии в фидах совпадают с тем, что предлагает оформление заказа."
+            },
+            "es": {
+              "title": "Microsoft Advertising actualiza su política de Product Ads sobre el proceso de compra y la disponibilidad",
+              "summary": "La actualización de diciembre de 2026 de la política de Product Ads aclara que los productos anunciados deben estar realmente disponibles y poder comprarse en el proceso de pago tal como se presentan a cada cliente. Los anunciantes de Shopping deben comprobar que la disponibilidad que indican sus feeds coincide con lo que ofrece el proceso de compra."
+            },
+            "sr": {
+              "title": "Microsoft Advertising ažurira Product Ads pravila o dostupnosti proizvoda i plaćanju",
+              "summary": "Decembarsko ažuriranje Product Ads pravila pojašnjava da oglašeni proizvodi moraju zaista biti dostupni i moći da se kupe na plaćanju onako kako su prikazani svakom kupcu. Shopping oglašivači treba da provere da li se podaci o dostupnosti u feedovima poklapaju sa onim što nudi proces plaćanja."
+            }
+          }
+        },
+        {
+          "title": "Microsoft Advertising offline conversions now appear in reports within 2 hours",
+          "url": "https://ppcnewsfeed.com/ppc-news/2026-12/microsoft-offline-conversions-now-show-up-within-2-hours/",
+          "source": "PPC News Feed",
+          "published": "2026-12-12",
+          "category": "measurement",
+          "impact": "low",
+          "summary": "Offline conversions now have the same 2-hour data freshness as UET conversions across tables and reports, down from up to 5 hours; app-install conversions stay at 5 hours, per the updated help page.",
+          "i18n": {
+            "ru": {
+              "title": "Офлайн-конверсии в Microsoft Advertising теперь появляются в отчётах в течение 2 часов",
+              "summary": "Согласно обновлённой справке, офлайн-конверсии теперь попадают в таблицы и отчёты с той же задержкой, что и конверсии UET, — до 2 часов вместо прежних 5; для конверсий-установок приложений задержка остаётся на уровне 5 часов."
+            },
+            "es": {
+              "title": "Las conversiones offline de Microsoft Advertising aparecen ahora en los informes en menos de 2 horas",
+              "summary": "Según la página de ayuda actualizada, las conversiones offline tienen ya la misma actualización de datos de 2 horas que las conversiones de UET en tablas e informes, frente a las hasta 5 horas anteriores; las conversiones de instalación de apps se mantienen en 5 horas."
+            },
+            "sr": {
+              "title": "Offline konverzije u Microsoft Advertising-u sada se pojavljuju u izveštajima za 2 sata",
+              "summary": "Prema ažuriranoj stranici pomoći, offline konverzije se sada u tabelama i izveštajima osvežavaju jednako brzo kao UET konverzije — za 2 sata, umesto ranijih do 5 sati; konverzije instalacije aplikacija i dalje kasne do 5 sati."
+            }
+          }
+        },
+        {
+          "title": "Microsoft now advises against Max CPC caps on Maximize Conversions / Conversion Value",
+          "url": "https://ppcnewsfeed.com/ppc-news/2026-12/microsoft-advises-against-max-cpc-caps-with-conversion-based-bidding/",
+          "source": "PPC News Feed",
+          "published": "2026-12-04",
+          "category": "other",
+          "impact": "low",
+          "summary": "Microsoft Advertising's updated bid-strategy best practices say a max CPC cap is not recommended with Maximize Conversions or Maximize Conversion Value because it can override CPA/ROAS targets; manage via budgets, targets and conversion value rules instead, changing targets in 15% steps and reviewing after one conversion cycle.",
+          "i18n": {
+            "ru": {
+              "title": "Microsoft больше не рекомендует ограничивать Max CPC в стратегиях Maximize Conversions и Maximize Conversion Value",
+              "summary": "В обновлённых рекомендациях по стратегиям назначения ставок Microsoft Advertising советует не задавать максимальную цену за клик со стратегиями Maximize Conversions и Maximize Conversion Value, потому что такое ограничение может перекрывать целевые CPA и ROAS. Вместо этого управляйте бюджетами, целевыми значениями и правилами ценности конверсий, меняйте цели шагами по 15% и оценивайте результат после одного цикла конверсии."
+            },
+            "es": {
+              "title": "Microsoft desaconseja ahora limitar el CPC máximo en Maximize Conversions y Maximize Conversion Value",
+              "summary": "Las prácticas recomendadas actualizadas de Microsoft Advertising sobre estrategias de puja indican que no conviene fijar un CPC máximo con Maximize Conversions o Maximize Conversion Value, porque puede anular los objetivos de CPA o ROAS; es mejor gestionar con presupuestos, objetivos y reglas de valor de conversión, cambiando los objetivos en pasos del 15 % y revisando tras un ciclo de conversión."
+            },
+            "sr": {
+              "title": "Microsoft sada ne preporučuje ograničenje Max CPC uz Maximize Conversions i Maximize Conversion Value",
+              "summary": "Ažurirane najbolje prakse Microsoft Advertising-a za strategije licitiranja navode da se ograničenje maksimalnog CPC-a ne preporučuje uz Maximize Conversions ili Maximize Conversion Value, jer može da nadjača ciljne CPA i ROAS; umesto toga upravljajte budžetima, ciljevima i pravilima vrednosti konverzija, menjajte ciljeve u koracima od 15% i procenite rezultate posle jednog ciklusa konverzije."
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "ChatGPT Ads",
+      "team": "search",
+      "items": [
+        {
+          "title": "OpenAI won't show ChatGPT ads beside sensitive health, legal or financial conversations, even general ones",
+          "url": "https://www.seroundtable.com/openai-ad-policy-no-ads-sensitive-health-legal-or-financial-issues-42817.html",
+          "source": "Search Engine Roundtable — ChatGPT Ads",
+          "published": "2026-12-21",
+          "category": "policy",
+          "impact": "medium",
+          "summary": "OpenAI updated its ad policies so ads no longer appear next to ChatGPT content focused on sensitive health, legal or financial issues, including when the topic is discussed in general terms rather than as the user's own situation. The changelog lists further scenarios where ads are kept out of the chat timeline, which narrows inventory for finance, insurance, legal and health advertisers.",
+          "i18n": {
+            "ru": {
+              "title": "OpenAI не будет показывать рекламу ChatGPT рядом с чувствительными разговорами о здоровье, праве и финансах — даже общими",
+              "summary": "OpenAI обновил рекламные правила: объявления больше не появляются рядом с ответами ChatGPT, посвящёнными чувствительным вопросам здоровья, права или финансов, даже если тема обсуждается в общем виде, а не применительно к ситуации самого пользователя. В журнале изменений перечислены и другие случаи, когда реклама не попадает в ленту чата, — это сужает инвентарь для рекламодателей из сферы финансов, страхования, юридических услуг и здравоохранения."
+            },
+            "es": {
+              "title": "OpenAI no mostrará anuncios de ChatGPT junto a conversaciones sensibles sobre salud, temas legales o finanzas, aunque sean generales",
+              "summary": "OpenAI ha actualizado sus políticas publicitarias: los anuncios ya no aparecen junto a contenido de ChatGPT centrado en cuestiones sensibles de salud, legales o financieras, ni siquiera cuando el tema se trata en términos generales y no como la situación personal del usuario. El registro de cambios enumera otros casos en los que los anuncios quedan fuera del hilo del chat, lo que reduce el inventario para anunciantes de finanzas, seguros, servicios jurídicos y salud."
+            },
+            "sr": {
+              "title": "OpenAI neće prikazivati ChatGPT oglase uz osetljive razgovore o zdravlju, pravu ili finansijama, čak ni opšte",
+              "summary": "OpenAI je ažurirao pravila oglašavanja tako da se oglasi više ne pojavljuju uz ChatGPT sadržaj posvećen osetljivim pitanjima zdravlja, prava ili finansija, čak ni kada se tema razmatra uopšteno, a ne kao lična situacija korisnika. U dnevniku izmena navedeni su i drugi slučajevi u kojima se oglasi ne prikazuju u toku četa, što sužava inventar za oglašivače iz oblasti finansija, osiguranja, pravnih usluga i zdravstva."
+            }
+          }
+        },
+        {
+          "title": "ChatGPT Ads: \"Ask [brand]\" layout for Business Agent ads, shareable agent links, product feeds set up inside ChatGPT",
+          "url": "https://www.seroundtable.com/chatgpt-ads-updates-42742.html",
+          "source": "Search Engine Roundtable — ChatGPT Ads",
+          "published": "2026-12-10",
+          "category": "feature",
+          "impact": "medium",
+          "summary": "An OpenAI email to advertisers announces a new layout for ads with a Business Agent — an \"Ask [brand] a question\" button opens the agent chat while the ad itself goes to the website (needs Enable agent chats on a conversion campaign). Advertisers can share links to their Business Agents and set up product feeds without leaving ChatGPT via the Ads Manager plugin; the email repeats that Max Bid and Max CPC retire the week of January 4, 2027.",
+          "i18n": {
+            "ru": {
+              "title": "ChatGPT Ads: макет «Ask [brand]» для объявлений с Business Agent, ссылки на агентов и настройка товарных фидов прямо в ChatGPT",
+              "summary": "OpenAI в письме рекламодателям анонсировал новый макет объявлений с Business Agent: кнопка «Ask [brand] a question» открывает чат с агентом, а клик по самому объявлению ведёт на сайт (нужна опция Enable agent chats в кампании с оптимизацией на конверсии). Рекламодатели могут делиться ссылками на своих Business Agents и настраивать товарные фиды, не выходя из ChatGPT, через плагин Ads Manager; в письме также напоминается, что Max Bid и Max CPC отключат на неделе 4 января 2027 года."
+            },
+            "es": {
+              "title": "ChatGPT Ads: formato «Ask [brand]» para anuncios con Business Agent, enlaces para compartir agentes y feeds de productos configurados dentro de ChatGPT",
+              "summary": "Un correo de OpenAI a los anunciantes presenta un nuevo formato para los anuncios con Business Agent: un botón «Ask [brand] a question» abre el chat con el agente, mientras que el propio anuncio lleva al sitio web (requiere Enable agent chats en una campaña de conversión). Los anunciantes pueden compartir enlaces a sus Business Agents y configurar feeds de productos sin salir de ChatGPT mediante el plugin de Ads Manager; el correo recuerda que Max Bid y Max CPC se retiran la semana del 4 de enero de 2027."
+            },
+            "sr": {
+              "title": "ChatGPT Ads: „Ask [brand]“ izgled za oglase sa Business Agent-om, linkovi za deljenje agenata i podešavanje feedova proizvoda unutar ChatGPT-a",
+              "summary": "OpenAI je u mejlu oglašivačima najavio novi izgled oglasa sa Business Agent-om — dugme „Ask [brand] a question“ otvara čet sa agentom, dok sam oglas vodi na sajt (potrebna je opcija Enable agent chats u kampanji za konverzije). Oglašivači mogu da dele linkove ka svojim Business Agent-ima i da podese feedove proizvoda bez napuštanja ChatGPT-a, preko Ads Manager plugina; mejl ponavlja da se Max Bid i Max CPC gase u nedelji od 4. januara 2027."
+            }
+          }
+        },
+        {
+          "title": "ChatGPT Ads: \"Enable agent chats\" adds a chat button to conversion-campaign ads",
+          "url": "https://www.seroundtable.com/openai-chatgpt-ads-enable-agent-chats-42703.html",
+          "source": "Search Engine Roundtable — ChatGPT Ads",
+          "published": "2026-12-08",
+          "category": "feature",
+          "impact": "medium",
+          "summary": "Advertisers can now turn on Enable agent chats in conversion-optimised campaigns to attach their published Sponsored Business Agent, adding a \"Start chat\"/\"Chat with us\" button to the ad. Publishing an agent alone does not start delivery; per OpenAI's setup guide there is no separate charge for chats, and advertisers do not get the conversation transcripts.",
+          "i18n": {
+            "ru": {
+              "title": "ChatGPT Ads: опция «Enable agent chats» добавляет кнопку чата в объявления кампаний на конверсии",
+              "summary": "В кампаниях с оптимизацией на конверсии теперь можно включить Enable agent chats и подключить опубликованного Sponsored Business Agent — тогда в объявлении появляется кнопка «Start chat» или «Chat with us». Одна лишь публикация агента показы не запускает; по инструкции OpenAI, отдельной платы за чаты нет, а расшифровки разговоров рекламодатель не получает."
+            },
+            "es": {
+              "title": "ChatGPT Ads: «Enable agent chats» añade un botón de chat a los anuncios de campañas de conversión",
+              "summary": "Los anunciantes ya pueden activar Enable agent chats en las campañas optimizadas para conversiones y vincular su Sponsored Business Agent publicado, lo que añade al anuncio un botón «Start chat» o «Chat with us». Publicar el agente no basta para que empiece a mostrarse; según la guía de configuración de OpenAI, los chats no tienen un coste aparte y los anunciantes no reciben las transcripciones de las conversaciones."
+            },
+            "sr": {
+              "title": "ChatGPT Ads: opcija „Enable agent chats“ dodaje dugme za čet u oglase kampanja za konverzije",
+              "summary": "Oglašivači sada mogu da uključe Enable agent chats u kampanjama optimizovanim za konverzije i povežu svoj objavljeni Sponsored Business Agent, čime se u oglas dodaje dugme „Start chat“ ili „Chat with us“. Samo objavljivanje agenta ne pokreće prikazivanje; prema OpenAI vodiču za podešavanje, četovi se ne naplaćuju posebno, a oglašivači ne dobijaju transkripte razgovora."
+            }
+          }
+        },
+        {
+          "title": "ChatGPT Ads can import GA4 data to compare attribution (beta)",
+          "url": "https://www.searchenginejournal.com/ga4-data-for-chatgpt-ads-what-openai-imports-from-your-property/600406/",
+          "source": "Search Engine Journal — PPC",
+          "published": "2026-12-07",
+          "category": "measurement",
+          "impact": "medium",
+          "summary": "A beta lets advertisers connect one GA4 property per ad account to ChatGPT Ads Manager with read-only access; OpenAI imports aggregate reports (dates, event names and counts, source/medium, campaign names, key events, purchase revenue) for all traffic sources, starting with the previous 30 days and refreshing daily. Early access is via account managers.",
+          "i18n": {
+            "ru": {
+              "title": "ChatGPT Ads может импортировать данные GA4 для сравнения атрибуции (бета)",
+              "summary": "В рамках беты к ChatGPT Ads Manager можно подключить один ресурс GA4 на рекламный аккаунт с доступом только для чтения; OpenAI импортирует агрегированные отчёты (даты, названия и количество событий, источник/канал, названия кампаний, ключевые события, доход от покупок) по всем источникам трафика — начиная с предыдущих 30 дней, с ежедневным обновлением. Ранний доступ — через аккаунт-менеджеров."
+            },
+            "es": {
+              "title": "ChatGPT Ads puede importar datos de GA4 para comparar la atribución (beta)",
+              "summary": "Una beta permite conectar una propiedad de GA4 por cuenta publicitaria a ChatGPT Ads Manager con acceso de solo lectura; OpenAI importa informes agregados (fechas, nombres y recuentos de eventos, fuente/medio, nombres de campaña, eventos clave, ingresos por compras) de todas las fuentes de tráfico, empezando por los 30 días anteriores y con actualización diaria. El acceso anticipado se gestiona a través de los account managers."
+            },
+            "sr": {
+              "title": "ChatGPT Ads može da uveze GA4 podatke radi poređenja atribucije (beta)",
+              "summary": "Beta omogućava da se jedno GA4 svojstvo po oglasnom nalogu poveže sa ChatGPT Ads Manager-om uz pristup samo za čitanje; OpenAI uvozi zbirne izveštaje (datumi, nazivi i broj događaja, izvor/medijum, nazivi kampanja, ključni događaji, prihod od kupovina) za sve izvore saobraćaja, počevši od prethodnih 30 dana, uz dnevno osvežavanje. Rani pristup ide preko account menadžera."
+            }
+          }
+        },
+        {
+          "title": "ChatGPT hero (16:9) image ads are still rolling out in Ads Manager",
+          "url": "https://www.seroundtable.com/openai-chatgpt-hero-ad-units-42712.html",
+          "source": "Search Engine Roundtable — ChatGPT Ads",
+          "published": "2026-12-09",
+          "category": "feature",
+          "impact": "low",
+          "summary": "OpenAI's help page now says hero image ads (16:9 image above headline, description and CTA) are still rolling out and may not be available in every account; until then advertisers should use square 1:1 images for compact image ads.",
+          "i18n": {
+            "ru": {
+              "title": "Hero-объявления ChatGPT с изображением 16:9 всё ещё постепенно появляются в Ads Manager",
+              "summary": "В справке OpenAI теперь сказано, что hero-объявления (изображение 16:9 над заголовком, описанием и кнопкой призыва к действию) ещё внедряются и доступны не во всех аккаунтах; до тех пор для компактных графических объявлений стоит использовать квадратные изображения 1:1."
+            },
+            "es": {
+              "title": "Los anuncios hero de ChatGPT con imagen 16:9 siguen implantándose en Ads Manager",
+              "summary": "La página de ayuda de OpenAI indica ahora que los anuncios hero (imagen 16:9 sobre el título, la descripción y la llamada a la acción) siguen desplegándose y puede que no estén disponibles en todas las cuentas; mientras tanto, conviene usar imágenes cuadradas 1:1 para los anuncios de imagen compactos."
+            },
+            "sr": {
+              "title": "ChatGPT hero oglasi sa slikom 16:9 još se postepeno uvode u Ads Manager",
+              "summary": "Stranica pomoći OpenAI-ja sada navodi da se hero oglasi (slika 16:9 iznad naslova, opisa i poziva na akciju) još postepeno uvode i možda nisu dostupni u svakom nalogu; do tada oglašivači treba da koriste kvadratne slike 1:1 za kompaktne oglase sa slikom."
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Meta",
+      "team": "social",
+      "items": [
+        {
+          "title": "Muse Video 2 and Muse Image 2 will power image generation in Advantage+ creative and video in Ads Creative Studio",
+          "url": "https://about.fb.com/news/2026/12/introducing-muse-image-2-muse-video-2-new-ai-features/",
+          "source": "Meta Newsroom — Technologies",
+          "published": "2026-12-16",
+          "category": "feature",
+          "impact": "medium",
+          "summary": "Meta launched Muse Video 2 (clips up to 30 seconds with synchronized sound) and Muse Image 2, and says the models will power image generation in Advantage+ creative and video generation in Ads Creative Studio. No rollout date or markets were given for the ad tools; developers can already use both models via the Meta Model API.",
+          "i18n": {
+            "ru": {
+              "title": "Muse Video 2 и Muse Image 2 будут генерировать изображения в Advantage+ creative и видео в Ads Creative Studio",
+              "summary": "Meta представила Muse Video 2 (ролики до 30 секунд с синхронным звуком) и Muse Image 2 и сообщила, что эти модели будут отвечать за генерацию изображений в Advantage+ creative и видео в Ads Creative Studio. Сроки и рынки запуска в рекламных инструментах не названы; разработчики уже могут использовать обе модели через Meta Model API."
+            },
+            "es": {
+              "title": "Muse Video 2 y Muse Image 2 generarán las imágenes de Advantage+ creative y los vídeos de Ads Creative Studio",
+              "summary": "Meta ha lanzado Muse Video 2 (clips de hasta 30 segundos con sonido sincronizado) y Muse Image 2, y afirma que estos modelos se encargarán de generar imágenes en Advantage+ creative y vídeos en Ads Creative Studio. No ha dado fecha ni mercados para su llegada a las herramientas publicitarias; los desarrolladores ya pueden usar ambos modelos a través de Meta Model API."
+            },
+            "sr": {
+              "title": "Muse Video 2 i Muse Image 2 pokretaće generisanje slika u Advantage+ creative i videa u Ads Creative Studio",
+              "summary": "Meta je predstavila Muse Video 2 (klipovi do 30 sekundi sa sinhronizovanim zvukom) i Muse Image 2 i navodi da će ovi modeli pokretati generisanje slika u Advantage+ creative i videa u Ads Creative Studio. Za oglasne alate nisu navedeni datum ni tržišta; programeri već mogu da koriste oba modela preko Meta Model API-ja."
+            }
+          }
+        },
+        {
+          "title": "Meta's Muse Interests connector will feed chat-based interests into ad personalization from March 31 at the earliest",
+          "url": "https://ppc.land/muse-chat-summaries-head-to-instagram-with-ads-no-earlier-than-march-31/",
+          "source": "PPC Land — Pulse",
+          "published": "2026-12-20",
+          "category": "feature",
+          "impact": "low",
+          "summary": "Meta began rolling out Interests, a connector that shares a summary of what people discuss with its Muse agent with Instagram, Facebook and other Meta apps. It is on by default for new Muse users with linked profiles and shapes content first; Meta says it will not use it to personalize ads before March 31, 2027 — a new targeting signal advertisers should expect next year.",
+          "i18n": {
+            "ru": {
+              "title": "Коннектор Interests в Meta Muse начнёт передавать интересы из чатов в персонализацию рекламы не раньше 31 марта",
+              "summary": "Meta начала внедрять Interests — коннектор, который передаёт в Instagram, Facebook и другие приложения Meta краткую сводку того, что люди обсуждают с агентом Muse. Для новых пользователей Muse со связанными профилями он включён по умолчанию и пока влияет только на подбор контента; Meta обещает не использовать его для персонализации рекламы до 31 марта 2027 года, так что в следующем году рекламодателям стоит ждать нового сигнала для таргетинга."
+            },
+            "es": {
+              "title": "El conector Interests de Muse de Meta llevará los intereses de los chats a la personalización de anuncios no antes del 31 de marzo",
+              "summary": "Meta ha empezado a desplegar Interests, un conector que comparte con Instagram, Facebook y otras apps de Meta un resumen de lo que la gente habla con su agente Muse. Viene activado por defecto para los nuevos usuarios de Muse con perfiles vinculados y por ahora solo influye en el contenido; Meta dice que no lo usará para personalizar anuncios antes del 31 de marzo de 2027, así que los anunciantes pueden esperar una nueva señal de segmentación el año que viene."
+            },
+            "sr": {
+              "title": "Meta Muse konektor Interests prenosiće interesovanja iz četova u personalizaciju oglasa najranije od 31. marta",
+              "summary": "Meta je počela da uvodi Interests, konektor koji Instagramu, Facebooku i drugim Meta aplikacijama prosleđuje sažetak onoga o čemu ljudi razgovaraju sa agentom Muse. Podrazumevano je uključen za nove Muse korisnike sa povezanim profilima i za sada utiče samo na sadržaj; Meta navodi da ga neće koristiti za personalizaciju oglasa pre 31. marta 2027, pa oglašivači sledeće godine mogu da očekuju novi signal za ciljanje."
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "TikTok",
+      "team": "social",
+      "items": [
+        {
+          "title": "TikTok Traffic ads: Meta Creative Imports, Multi-Link Ads and discount CTAs",
+          "url": "https://ads.tiktok.com/business/en/blog/tiktok-traffic-ads",
+          "source": "TikTok for Business Blog — Announcements",
+          "published": "2026-12-21",
+          "category": "feature",
+          "impact": "low",
+          "summary": "TikTok's guide to its Traffic objective lists three optimization options (Clicks, Landing Page Views, Engaged Sessions) across in-feed and search placements, and points to newer tools: Meta Creative Imports (bring Meta assets into TikTok's Creative Library, auto-adapted to 9:16), Multi-Link Ads (several destinations from one creative) and offer messaging on the CTA from the first frame.",
+          "i18n": {
+            "ru": {
+              "title": "Объявления TikTok с целью Traffic: Meta Creative Imports, Multi-Link Ads и скидки в кнопке призыва к действию",
+              "summary": "В руководстве TikTok по цели Traffic перечислены три варианта оптимизации (Clicks, Landing Page Views, Engaged Sessions) для размещений в ленте и в поиске, а также новые инструменты: Meta Creative Imports (перенос креативов из Meta в Creative Library TikTok с автоматической адаптацией под 9:16), Multi-Link Ads (несколько ссылок назначения в одном креативе) и текст оффера в кнопке призыва к действию с первого кадра."
+            },
+            "es": {
+              "title": "Anuncios de Traffic en TikTok: Meta Creative Imports, Multi-Link Ads y descuentos en el botón de llamada a la acción",
+              "summary": "La guía de TikTok sobre el objetivo Traffic enumera tres opciones de optimización (Clicks, Landing Page Views, Engaged Sessions) en ubicaciones del feed y de búsqueda, y presenta herramientas más recientes: Meta Creative Imports (importar recursos de Meta a la Creative Library de TikTok, adaptados automáticamente a 9:16), Multi-Link Ads (varios destinos desde una misma creatividad) y mensajes de oferta en la llamada a la acción desde el primer fotograma."
+            },
+            "sr": {
+              "title": "TikTok Traffic oglasi: Meta Creative Imports, Multi-Link Ads i popusti u CTA dugmetu",
+              "summary": "TikTok vodič za cilj Traffic navodi tri opcije optimizacije (Clicks, Landing Page Views, Engaged Sessions) za plasmane u feedu i pretrazi i ukazuje na novije alate: Meta Creative Imports (prenos Meta kreativa u TikTok Creative Library uz automatsko prilagođavanje formatu 9:16), Multi-Link Ads (više odredišta iz jednog kreativa) i poruku o ponudi u CTA dugmetu od prvog kadra."
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "LinkedIn",
+      "team": "social",
+      "items": [
+        {
+          "title": "LinkedIn Ads quarterly release: Company Engagement ABM segments, Nurture Audience, Sponsored Messaging upgrades",
+          "url": "https://www.linkedin.com/business/marketing/blog/linkedin-ads/new-adfeatures-turn-signals-to-results",
+          "source": "LinkedIn Marketing Blog — LinkedIn Ads",
+          "published": "2026-12-10",
+          "category": "feature",
+          "impact": "medium",
+          "summary": "LinkedIn's quarterly feature roundup adds one-click Company Engagement ABM segments for retargeting companies engaging with a campaign, a Nurture Audience that pools everyone who engaged with your campaigns, and Sponsored Messaging AI drafting, subject-line personalisation, optimised ad rotation and a \"Not Interested\" CTA. It also brings event registration metrics and restored Sponsored Messaging impression/click reporting in Campaign Manager, improved Skills/Geo/Language targeting, and event attendance signals in registration downloads from January 2027.",
+          "i18n": {
+            "ru": {
+              "title": "Квартальный релиз LinkedIn Ads: ABM-сегменты Company Engagement, Nurture Audience и обновления Sponsored Messaging",
+              "summary": "В квартальном обзоре новых функций LinkedIn появились ABM-сегменты Company Engagement для ретаргетинга в один клик на компании, взаимодействующие с кампанией, Nurture Audience — общая аудитория всех, кто взаимодействовал с вашими кампаниями, — а в Sponsored Messaging черновики от ИИ, персонализация темы сообщения, оптимизированная ротация объявлений и кнопка «Not Interested». Также в Campaign Manager добавлены метрики регистраций на мероприятия и снова доступна статистика показов и кликов Sponsored Messaging, улучшен таргетинг по навыкам, географии и языку, а с января 2027 года в выгрузках регистраций появятся сигналы о посещении мероприятий."
+            },
+            "es": {
+              "title": "Novedades trimestrales de LinkedIn Ads: segmentos ABM de Company Engagement, Nurture Audience y mejoras en Sponsored Messaging",
+              "summary": "El resumen trimestral de funciones de LinkedIn añade segmentos ABM de Company Engagement para hacer retargeting con un clic a las empresas que interactúan con una campaña, una Nurture Audience que reúne a todos los que han interactuado con sus campañas y, en Sponsored Messaging, redacción con IA, personalización del asunto, rotación optimizada de anuncios y un botón «Not Interested». También incorpora en Campaign Manager métricas de registro a eventos y recupera los informes de impresiones y clics de Sponsored Messaging, mejora la segmentación por aptitudes, ubicación e idioma y, desde enero de 2027, añade señales de asistencia a eventos en las descargas de registros."
+            },
+            "sr": {
+              "title": "Kvartalno izdanje LinkedIn Ads: ABM segmenti Company Engagement, Nurture Audience i unapređenja Sponsored Messaging-a",
+              "summary": "LinkedIn-ov kvartalni pregled funkcija donosi Company Engagement ABM segmente za retargetiranje jednim klikom kompanija koje su u interakciji sa kampanjom, Nurture Audience koja okuplja sve koji su bili u interakciji sa vašim kampanjama, a za Sponsored Messaging pisanje uz pomoć AI-ja, personalizaciju naslova poruke, optimizovanu rotaciju oglasa i dugme „Not Interested“. Takođe donosi metrike registracija za događaje i vraćeno izveštavanje o prikazima i klikovima za Sponsored Messaging u Campaign Manager-u, bolje ciljanje po veštinama, lokaciji i jeziku, a od januara 2027. i signale o prisustvu događajima u preuzimanjima registracija."
+            }
+          }
+        },
+        {
+          "title": "LinkedIn Audience Network shifts delivery to higher-quality placements; CPC may rise",
+          "url": "https://www.linkedin.com/business/marketing/blog/linkedin-ads/linkedin-audience-network-quality-value",
+          "source": "LinkedIn Marketing Blog — LinkedIn Ads",
+          "published": "2026-12-09",
+          "category": "other",
+          "impact": "medium",
+          "summary": "LinkedIn is using AI models to steer LAN delivery toward placements more likely to engage and convert, warning advertisers they may see shifts in CPM and click volume and potentially higher CPC (tests: +9% conversion rate overall, +57% on LAN). It is also expanding the publisher mix and changing how filtered invalid traffic shows in reporting to reduce gaps between Campaign Manager and web analytics.",
+          "i18n": {
+            "ru": {
+              "title": "LinkedIn Audience Network переводит показы на более качественные площадки; CPC может вырасти",
+              "summary": "LinkedIn с помощью моделей ИИ направляет показы в LAN на площадки, где выше вероятность вовлечения и конверсии, и предупреждает, что CPM и количество кликов могут измениться, а CPC — вырасти (в тестах коэффициент конверсии вырос на 9% в целом и на 57% в LAN). Компания также расширяет набор площадок-партнёров и меняет отображение отфильтрованного недействительного трафика в отчётах, чтобы сократить расхождения между Campaign Manager и веб-аналитикой."
+            },
+            "es": {
+              "title": "LinkedIn Audience Network desplaza la entrega hacia ubicaciones de más calidad; el CPC puede subir",
+              "summary": "LinkedIn usa modelos de IA para orientar la entrega de LAN hacia ubicaciones con más probabilidades de generar interacción y conversiones, y avisa de que el CPM y el volumen de clics pueden variar y el CPC podría subir (en las pruebas: +9 % de tasa de conversión en general y +57 % en LAN). También amplía la variedad de editores y cambia cómo aparece el tráfico no válido filtrado en los informes, para reducir las diferencias entre Campaign Manager y la analítica web."
+            },
+            "sr": {
+              "title": "LinkedIn Audience Network prebacuje isporuku na kvalitetnije plasmane; CPC može da poraste",
+              "summary": "LinkedIn uz pomoć AI modela usmerava isporuku u LAN mreži ka plasmanima sa većom verovatnoćom angažovanja i konverzije i upozorava oglašivače da se CPM i broj klikova mogu promeniti, a CPC porasti (u testovima: +9% stope konverzije ukupno, +57% na LAN-u). Takođe proširuje izbor izdavača i menja način na koji se filtrirani nevažeći saobraćaj prikazuje u izveštajima, kako bi se smanjile razlike između Campaign Manager-a i veb analitike."
+            }
+          }
+        },
+        {
+          "title": "LinkedIn adds Plus and Pro Premium Company Page tiers that surface executives' best posts for Thought Leader Ads",
+          "url": "https://ppc.land/linkedins-paid-page-tiers-rank-executives-posts-then-sell-ads-on-them/",
+          "source": "PPC Land — Pulse",
+          "published": "2026-12-17",
+          "category": "feature",
+          "impact": "low",
+          "summary": "LinkedIn added two paid Premium Company Page tiers, Plus and Pro, above the existing plan (now called Essentials). They let companies feature executives on the page, measure how their posts perform, track more competitors and push the strongest executive posts into paid distribution via Thought Leader Ads. Rolling out globally; no pricing published.",
+          "i18n": {
+            "ru": {
+              "title": "LinkedIn добавил тарифы Plus и Pro для Premium Company Page — они выделяют лучшие посты руководителей для Thought Leader Ads",
+              "summary": "LinkedIn добавил два платных тарифа Premium Company Page — Plus и Pro — над существующим планом, который теперь называется Essentials. Они позволяют показывать руководителей на странице компании, измерять эффективность их постов, отслеживать больше конкурентов и продвигать самые сильные посты руководителей через Thought Leader Ads. Тарифы запускаются по всему миру; цены не опубликованы."
+            },
+            "es": {
+              "title": "LinkedIn añade los niveles Plus y Pro de Premium Company Page, que destacan las mejores publicaciones de directivos para Thought Leader Ads",
+              "summary": "LinkedIn ha añadido dos niveles de pago de Premium Company Page, Plus y Pro, por encima del plan existente (que ahora se llama Essentials). Permiten destacar a los directivos en la página, medir el rendimiento de sus publicaciones, seguir a más competidores y llevar las mejores publicaciones de los directivos a distribución de pago con Thought Leader Ads. Se están lanzando en todo el mundo; no se han publicado precios."
+            },
+            "sr": {
+              "title": "LinkedIn uvodi Plus i Pro nivoe Premium Company Page koji izdvajaju najbolje objave rukovodilaca za Thought Leader Ads",
+              "summary": "LinkedIn je dodao dva plaćena nivoa Premium Company Page, Plus i Pro, iznad postojećeg plana (koji se sada zove Essentials). Oni omogućavaju kompanijama da istaknu rukovodioce na stranici, mere učinak njihovih objava, prate više konkurenata i najjače objave rukovodilaca plasiraju kroz plaćenu distribuciju preko Thought Leader Ads. Uvodi se globalno; cene nisu objavljene."
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "The Trade Desk",
+      "team": "programmatic",
+      "items": [
+        {
+          "title": "The Trade Desk retires Solimar: from February 2, 2027 Kokai is the only interface",
+          "url": "https://www.adexchanger.com/programmatic/its-official-the-trade-desk-sunsets-solimar/",
+          "source": "AdExchanger — Amazon DSP",
+          "published": "2026-12-17",
+          "category": "deprecation",
+          "impact": "high",
+          "summary": "A client memo says Solimar and all other legacy TTD interfaces are discontinued after February 2, 2027 — Kokai becomes the only way to use The Trade Desk. New Solimar campaigns were already blocked at the end of 2025; from February, buyers lose Solimar's reporting and mid-flight controls for remaining campaigns, which all become Kokai campaigns. TTD also says some Kokai optimisation modes have been switched back to default-off after client pushback.",
+          "i18n": {
+            "ru": {
+              "title": "The Trade Desk закрывает Solimar: со 2 февраля 2027 года Kokai остаётся единственным интерфейсом",
+              "summary": "Согласно письму клиентам, Solimar и все остальные устаревшие интерфейсы TTD отключаются после 2 февраля 2027 года — работать с The Trade Desk можно будет только через Kokai. Создавать новые кампании в Solimar запретили ещё в конце 2025 года; с февраля закупщики потеряют отчётность Solimar и возможность управлять оставшимися кампаниями по ходу размещения — все они станут кампаниями Kokai. TTD также сообщает, что после жалоб клиентов некоторые режимы оптимизации Kokai снова выключены по умолчанию."
+            },
+            "es": {
+              "title": "The Trade Desk retira Solimar: desde el 2 de febrero de 2027, Kokai será la única interfaz",
+              "summary": "Según un memorando a clientes, Solimar y todas las demás interfaces heredadas de TTD dejan de funcionar después del 2 de febrero de 2027: Kokai pasa a ser la única forma de usar The Trade Desk. Las campañas nuevas en Solimar ya se bloquearon a finales de 2025; desde febrero, los compradores pierden los informes de Solimar y los controles en curso de las campañas que queden, que pasarán todas a ser campañas de Kokai. TTD también indica que algunos modos de optimización de Kokai vuelven a estar desactivados por defecto tras las quejas de los clientes."
+            },
+            "sr": {
+              "title": "The Trade Desk gasi Solimar: od 2. februara 2027. Kokai je jedini interfejs",
+              "summary": "Prema dopisu klijentima, Solimar i svi ostali stari TTD interfejsi ukidaju se posle 2. februara 2027 — Kokai postaje jedini način korišćenja The Trade Desk-a. Nove Solimar kampanje blokirane su još krajem 2025; od februara kupci gube Solimar izveštavanje i kontrole tokom trajanja preostalih kampanja, koje sve postaju Kokai kampanje. TTD takođe navodi da su neki Kokai režimi optimizacije posle primedbi klijenata ponovo podrazumevano isključeni."
+            }
+          }
+        },
+        {
+          "title": "Koa audience-building agent enters closed beta; Koa custom segments and audience optimisations go to open beta",
+          "url": "https://www.thetradedesk.com/resources/the-evolution-of-audience-building-how-koa-builds-scales-and-optimizes-your-audiences",
+          "source": "The Trade Desk — Resource Desk",
+          "published": "2026-12-17",
+          "category": "beta",
+          "impact": "medium",
+          "summary": "Kokai gains three Koa audience tools: an audience-building agent (closed beta) that turns a plain-language brief into marketplace, first-party, Product Catalog and custom segments for the trader to approve; Koa-created custom segments mid-flight (open beta, pre-launch creation coming soon); and Koa audience optimisations that add higher-Relevance-Score segments within the original targeting intent (open beta). The last two require Audience Unlimited, enabled through the TTD representative.",
+          "i18n": {
+            "ru": {
+              "title": "Агент Koa для построения аудиторий вышел в закрытую бету, а кастомные сегменты и оптимизация аудиторий Koa — в открытую",
+              "summary": "В Kokai появились три инструмента Koa для работы с аудиториями: агент для построения аудиторий (закрытая бета), который по брифу, написанному обычными словами, подбирает сегменты из маркетплейса, собственные данные, сегменты Product Catalog и кастомные сегменты на утверждение трейдеру; кастомные сегменты, которые Koa создаёт по ходу кампании (открытая бета, создание до запуска появится скоро); и оптимизация аудиторий Koa, добавляющая сегменты с более высоким Relevance Score в рамках исходного замысла таргетинга (открытая бета). Для двух последних нужен Audience Unlimited, который подключает представитель TTD."
+            },
+            "es": {
+              "title": "El agente de creación de audiencias de Koa entra en beta cerrada; los segmentos personalizados y las optimizaciones de audiencia de Koa pasan a beta abierta",
+              "summary": "Kokai incorpora tres herramientas de audiencias de Koa: un agente de creación de audiencias (beta cerrada) que convierte un brief en lenguaje natural en segmentos del marketplace, de datos propios, de Product Catalog y personalizados para que el trader los apruebe; segmentos personalizados creados por Koa con la campaña en curso (beta abierta; la creación antes del lanzamiento llegará pronto); y optimizaciones de audiencia de Koa que añaden segmentos con mayor Relevance Score dentro de la intención de segmentación original (beta abierta). Las dos últimas requieren Audience Unlimited, que activa el representante de TTD."
+            },
+            "sr": {
+              "title": "Koa agent za kreiranje publika ulazi u zatvorenu betu; Koa prilagođeni segmenti i optimizacije publike prelaze u otvorenu betu",
+              "summary": "Kokai dobija tri Koa alata za publike: agenta za kreiranje publika (zatvorena beta) koji brif napisan običnim rečima pretvara u segmente iz marketplace-a, first-party segmente, Product Catalog i prilagođene segmente koje trejder odobrava; prilagođene segmente koje Koa kreira tokom trajanja kampanje (otvorena beta, kreiranje pre pokretanja stiže uskoro); i Koa optimizacije publike koje dodaju segmente sa višim Relevance Score-om u okviru prvobitne namere ciljanja (otvorena beta). Za poslednja dva potreban je Audience Unlimited, koji uključuje TTD predstavnik."
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "DV360",
+      "team": "programmatic",
+      "items": [
+        {
+          "title": "Commerce Audiences become a standalone DV360 policy on January 18, 2027: ads must link to the commerce partner's domain",
+          "url": "https://support.google.com/displayvideo/answer/19072397",
+          "source": "Display & Video 360 Help — Announcements",
+          "published": "2026-12-18",
+          "category": "policy",
+          "impact": "medium",
+          "summary": "From January 18, 2027 Google formalises the Commerce Audiences programme rules (shopper audiences shared by the retailers a brand sells through) as a standalone Google Ads and Display & Video 360 policy: every ad on Google's owned-and-operated inventory that uses a commerce audience must send users to that commerce partner's domains. Current participants should not need to change active campaigns but should review the policy; Commerce Audiences stay unavailable in the EEA, Switzerland and the UK.",
+          "i18n": {
+            "ru": {
+              "title": "С 18 января 2027 года Commerce Audiences становятся отдельной политикой DV360: объявления должны вести на домен ритейл-партнёра",
+              "summary": "С 18 января 2027 года Google оформляет правила программы Commerce Audiences (аудитории покупателей, которыми делятся ритейлеры, через которых продаётся бренд) в отдельную политику Google Ads и Display & Video 360: любое объявление на собственном инвентаре Google, использующее такую аудиторию, должно вести пользователей на домены этого ритейл-партнёра. Нынешним участникам менять активные кампании, скорее всего, не придётся, но с политикой стоит ознакомиться; в ЕЭЗ, Швейцарии и Великобритании Commerce Audiences по-прежнему недоступны."
+            },
+            "es": {
+              "title": "Commerce Audiences pasa a ser una política independiente de DV360 el 18 de enero de 2027: los anuncios deben llevar al dominio del socio comercial",
+              "summary": "A partir del 18 de enero de 2027, Google formaliza las reglas del programa Commerce Audiences (audiencias de compradores que comparten los minoristas a través de los que vende una marca) como una política independiente de Google Ads y Display & Video 360: todo anuncio en el inventario propio de Google que use una de estas audiencias debe enviar a los usuarios a los dominios de ese socio comercial. Los participantes actuales no deberían tener que cambiar sus campañas activas, pero conviene revisar la política; Commerce Audiences sigue sin estar disponible en el EEE, Suiza y el Reino Unido."
+            },
+            "sr": {
+              "title": "Commerce Audiences od 18. januara 2027. postaje zasebna DV360 politika: oglasi moraju da vode na domen trgovinskog partnera",
+              "summary": "Od 18. januara 2027. Google pravila programa Commerce Audiences (publike kupaca koje dele trgovci preko kojih brend prodaje) formalizuje kao zasebnu politiku za Google Ads i Display & Video 360: svaki oglas na Google-ovom sopstvenom inventaru koji koristi takvu publiku mora da vodi korisnike na domene tog trgovinskog partnera. Postojeći učesnici verovatno neće morati da menjaju aktivne kampanje, ali treba da pregledaju politiku; Commerce Audiences i dalje nije dostupan u EEP-u, Švajcarskoj i Velikoj Britaniji."
+            }
+          }
+        },
+        {
+          "title": "DV360 API v5 goes GA with lookalike audience-group targeting; category exclusions restricted from February 23, 2027",
+          "url": "https://developers.google.com/display-video/api/release-notes#december_11_2026",
+          "source": "Display & Video 360 API — Release Notes",
+          "published": "2026-12-11",
+          "category": "api",
+          "impact": "medium",
+          "summary": "v5 of the DV360 API is now generally available and adds lookalike audiences to the audience-group targeting of line items, plus create/delete of advertiser-level content theme exclusions in v4 and v5. A new exclusionStatus flag marks which content categories may be excluded: from February 23, 2027 only categories marked ALLOWED can be excluded in targeting, so brand-safety setups that exclude other categories need reviewing.",
+          "i18n": {
+            "ru": {
+              "title": "DV360 API v5 стал общедоступным и поддерживает похожие аудитории в таргетинге; исключение категорий ограничат с 23 февраля 2027 года",
+              "summary": "Версия v5 DV360 API стала общедоступной: в ней похожие аудитории можно добавлять в таргетинг line items по группам аудиторий, а в v4 и v5 появились создание и удаление исключений тем контента на уровне рекламодателя. Новый флаг exclusionStatus показывает, какие категории контента можно исключать: с 23 февраля 2027 года в таргетинге можно будет исключить только категории с отметкой ALLOWED, поэтому настройки brand safety с исключением других категорий нужно проверить."
+            },
+            "es": {
+              "title": "La API v5 de DV360 pasa a disponibilidad general con segmentación por audiencias similares; las exclusiones de categorías se restringen desde el 23 de febrero de 2027",
+              "summary": "La versión v5 de la API de DV360 ya está disponible de forma general y permite añadir audiencias similares a la segmentación por grupos de audiencias de las line items, además de crear y eliminar exclusiones de temas de contenido a nivel de anunciante en v4 y v5. Un nuevo indicador exclusionStatus marca qué categorías de contenido se pueden excluir: desde el 23 de febrero de 2027 solo podrán excluirse en la segmentación las categorías marcadas como ALLOWED, así que hay que revisar las configuraciones de brand safety que excluyen otras."
+            },
+            "sr": {
+              "title": "DV360 API v5 opšte je dostupan uz ciljanje sličnih publika; isključivanje kategorija ograničava se od 23. februara 2027.",
+              "summary": "Verzija v5 DV360 API-ja sada je opšte dostupna i omogućava dodavanje sličnih (lookalike) publika u ciljanje grupa publika za line items, uz kreiranje i brisanje isključenja tema sadržaja na nivou oglašivača u v4 i v5. Novi indikator exclusionStatus označava koje kategorije sadržaja mogu da se isključe: od 23. februara 2027. u ciljanju će moći da se isključe samo kategorije označene sa ALLOWED, pa podešavanja za brand safety koja isključuju druge kategorije treba proveriti."
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Amazon DSP",
+      "team": "programmatic",
+      "items": [
+        {
+          "title": "DVA+ opens in beta; Amazon's legacy DSP campaign builder stays only until the end of March 2027",
+          "url": "https://ppc.land/amazon-gives-its-old-dsp-campaign-builder-until-the-end-of-march/",
+          "source": "PPC Land — Pulse",
+          "published": "2026-12-22",
+          "category": "deprecation",
+          "impact": "high",
+          "summary": "Amazon announced on December 15 the open beta of DVA+ (automated, US only) and DVA+ advanced (opt-in, 34 markets), with access from December 10. Legacy campaign creation stays the default with a 'Switch to legacy' option, but only until the end of Q1 2027; campaign management, reporting, audiences, bidding, bulksheets and API connections are unchanged.",
+          "i18n": {
+            "ru": {
+              "title": "DVA+ открыт в бете; старый конструктор кампаний Amazon DSP останется только до конца марта 2027 года",
+              "summary": "15 декабря Amazon объявил об открытой бете DVA+ (автоматический режим, только США) и DVA+ advanced (по желанию, 34 рынка) с доступом с 10 декабря. Создание кампаний по-старому пока остаётся вариантом по умолчанию с опцией «Switch to legacy», но только до конца I квартала 2027 года; управление кампаниями, отчётность, аудитории, назначение ставок, bulksheets и подключения через API не меняются."
+            },
+            "es": {
+              "title": "DVA+ se abre en beta; el creador de campañas heredado de Amazon DSP solo seguirá hasta finales de marzo de 2027",
+              "summary": "Amazon anunció el 15 de diciembre la beta abierta de DVA+ (automatizado, solo EE. UU.) y DVA+ advanced (opcional, 34 mercados), con acceso desde el 10 de diciembre. La creación de campañas heredada sigue siendo la predeterminada con la opción «Switch to legacy», pero solo hasta finales del primer trimestre de 2027; la gestión de campañas, los informes, las audiencias, las pujas, los bulksheets y las conexiones por API no cambian."
+            },
+            "sr": {
+              "title": "DVA+ otvoren u beti; stari Amazon DSP alat za kreiranje kampanja ostaje samo do kraja marta 2027.",
+              "summary": "Amazon je 15. decembra najavio otvorenu betu za DVA+ (automatizovano, samo SAD) i DVA+ advanced (po izboru, 34 tržišta), uz pristup od 10. decembra. Stari način kreiranja kampanja ostaje podrazumevan uz opciju „Switch to legacy“, ali samo do kraja prvog kvartala 2027; upravljanje kampanjama, izveštavanje, publike, licitiranje, bulksheets i API veze ostaju nepromenjeni."
+            }
+          }
+        },
+        {
+          "title": "Prime Video interactive video ads now also run on phones and tablets, automatically, in all 15 markets",
+          "url": "https://ppc.land/amazons-interactive-tv-ads-now-run-on-phones-ready-or-not/",
+          "source": "PPC Land — Pulse",
+          "published": "2026-12-22",
+          "category": "feature",
+          "impact": "medium",
+          "summary": "Since December 15, Amazon's interactive video ads (add to basket or visit the brand page while the video keeps playing) extend from TV screens to the Prime Video app on iOS and Android. Existing campaigns using the format became eligible for mobile automatically in all 15 markets where it is sold, with a larger clickable panel — worth checking that creative built for TV still fits.",
+          "i18n": {
+            "ru": {
+              "title": "Интерактивная видеореклама Prime Video теперь автоматически показывается и на телефонах и планшетах во всех 15 странах",
+              "summary": "С 15 декабря интерактивные видеообъявления Amazon (можно добавить товар в корзину или перейти на страницу бренда, не останавливая видео) показываются не только на экранах телевизоров, но и в приложении Prime Video на iOS и Android. Действующие кампании с этим форматом автоматически стали доступны для мобильных устройств во всех 15 странах, где он продаётся, причём с увеличенной кликабельной панелью — стоит проверить, что креативы, сделанные для ТВ, по-прежнему смотрятся корректно."
+            },
+            "es": {
+              "title": "Los anuncios de vídeo interactivos de Prime Video llegan también a móviles y tabletas, automáticamente, en los 15 mercados",
+              "summary": "Desde el 15 de diciembre, los anuncios de vídeo interactivos de Amazon (añadir a la cesta o visitar la página de la marca sin que se detenga el vídeo) pasan de las pantallas de TV también a la app de Prime Video en iOS y Android. Las campañas que ya usaban el formato pasaron a ser aptas para móvil automáticamente en los 15 mercados donde se vende, con un panel clicable más grande; conviene comprobar que las creatividades pensadas para TV siguen encajando."
+            },
+            "sr": {
+              "title": "Interaktivni video oglasi na Prime Video sada se automatski prikazuju i na telefonima i tabletima na svih 15 tržišta",
+              "summary": "Od 15. decembra Amazon-ovi interaktivni video oglasi (dodavanje u korpu ili poseta stranici brenda dok video nastavlja da se reprodukuje) prelaze sa TV ekrana i u Prime Video aplikaciju na iOS-u i Androidu. Postojeće kampanje sa ovim formatom automatski su postale podobne za mobilne uređaje na svih 15 tržišta na kojima se prodaje, sa većim panelom za klik — vredi proveriti da li kreativi pravljeni za TV i dalje dobro izgledaju."
+            }
+          }
+        },
+        {
+          "title": "Location-based interactive Prime Video ads launch in seven European markets, down to postcode",
+          "url": "https://ppc.land/amazons-local-tv-ads-cross-the-atlantic-postcode-by-postcode/",
+          "source": "PPC Land — Pulse",
+          "published": "2026-12-22",
+          "category": "feature",
+          "impact": "medium",
+          "summary": "Since November 20, advertisers in the UK, France, Italy, Spain, Germany, the Netherlands and Sweden can run one Prime Video commercial whose local details (nearest store, regional promotion) change by postcode — 385 days after the US launch. Aimed at retail chains, auto, banks and insurers with branch networks; ads targeted at individual households face limits.",
+          "i18n": {
+            "ru": {
+              "title": "Интерактивная реклама Prime Video с привязкой к местоположению запущена в семи европейских странах — вплоть до почтового индекса",
+              "summary": "С 20 ноября рекламодатели в Великобритании, Франции, Италии, Испании, Германии, Нидерландах и Швеции могут запускать в Prime Video один ролик, в котором местные детали (ближайший магазин, региональная акция) меняются в зависимости от почтового индекса, — через 385 дней после запуска в США. Формат рассчитан на розничные сети, автопроизводителей, банки и страховые компании с сетью отделений; для рекламы, нацеленной на отдельные домохозяйства, действуют ограничения."
+            },
+            "es": {
+              "title": "Los anuncios interactivos de Prime Video por ubicación llegan a siete mercados europeos, con detalle de código postal",
+              "summary": "Desde el 20 de noviembre, los anunciantes del Reino Unido, Francia, Italia, España, Alemania, los Países Bajos y Suecia pueden emitir en Prime Video un único anuncio cuyos datos locales (tienda más cercana, promoción regional) cambian según el código postal, 385 días después del lanzamiento en EE. UU. Está pensado para cadenas minoristas, automoción, bancos y aseguradoras con red de oficinas; los anuncios dirigidos a hogares concretos tienen limitaciones."
+            },
+            "sr": {
+              "title": "Interaktivni Prime Video oglasi zasnovani na lokaciji pokrenuti na sedam evropskih tržišta, sve do poštanskog broja",
+              "summary": "Od 20. novembra oglašivači u Velikoj Britaniji, Francuskoj, Italiji, Španiji, Nemačkoj, Holandiji i Švedskoj mogu da puste jednu Prime Video reklamu čiji se lokalni detalji (najbliža prodavnica, regionalna promocija) menjaju prema poštanskom broju — 385 dana posle pokretanja u SAD. Namenjeno je trgovinskim lancima, auto industriji, bankama i osiguravajućim kućama sa mrežom poslovnica; za oglase usmerene na pojedinačna domaćinstva važe ograničenja."
+            }
+          }
+        },
+        {
+          "title": "Amazon ads showing AI-generated people need a disclosure in California from January 1, 2027",
+          "url": "https://ppc.land/amazon-ads-with-ai-made-people-need-a-california-label-from-january-1/",
+          "source": "PPC Land — Pulse",
+          "published": "2026-12-19",
+          "category": "policy",
+          "impact": "medium",
+          "summary": "Amazon's help page on AI-generated people in ads now covers California (from January 1, 2027) as well as New York (since June 9, 2026): ads showing photorealistic synthetic performers must carry a conspicuous disclosure. The creative-upload checkbox now asks whether an asset includes any AI-generated fictitious person or voice, and third-party-served ads must carry their own notice.",
+          "i18n": {
+            "ru": {
+              "title": "С 1 января 2027 года объявления Amazon с людьми, созданными ИИ, должны содержать пометку в Калифорнии",
+              "summary": "Справка Amazon об ИИ-сгенерированных людях в рекламе теперь распространяется на Калифорнию (с 1 января 2027 года), а не только на Нью-Йорк (с 9 июня 2026 года): в объявлениях с фотореалистичными синтетическими исполнителями должна быть заметная пометка об этом. При загрузке креатива чекбокс теперь спрашивает, есть ли в нём вымышленный человек или голос, созданный ИИ, а объявления, которые показываются через сторонние адсерверы, должны нести собственное уведомление."
+            },
+            "es": {
+              "title": "Los anuncios de Amazon con personas generadas por IA necesitan un aviso en California desde el 1 de enero de 2027",
+              "summary": "La página de ayuda de Amazon sobre personas generadas por IA en anuncios cubre ahora California (desde el 1 de enero de 2027) además de Nueva York (desde el 9 de junio de 2026): los anuncios con intérpretes sintéticos fotorrealistas deben llevar un aviso bien visible. La casilla al subir creatividades pregunta ahora si el recurso incluye alguna persona o voz ficticia generada por IA, y los anuncios servidos por terceros deben llevar su propio aviso."
+            },
+            "sr": {
+              "title": "Amazon oglasi sa ljudima generisanim pomoću AI-ja moraju od 1. januara 2027. da imaju oznaku u Kaliforniji",
+              "summary": "Amazon-ova stranica pomoći o ljudima generisanim pomoću AI-ja u oglasima sada pokriva i Kaliforniju (od 1. januara 2027), pored Njujorka (od 9. juna 2026): oglasi sa fotorealističnim sintetičkim izvođačima moraju da imaju jasno vidljivu oznaku. Polje za potvrdu pri otpremanju kreativa sada pita da li materijal sadrži izmišljenu osobu ili glas generisan AI-jem, a oglasi koje isporučuju treće strane moraju da imaju sopstveno obaveštenje."
+            }
+          }
+        },
+        {
+          "title": "DVA+ geography reports now credit impressions to the targeted location, not where the viewer was",
+          "url": "https://ppc.land/seen-in-brazil-counted-in-the-us-amazon-redraws-its-ad-location-reports/",
+          "source": "PPC Land — Pulse",
+          "published": "2026-12-17",
+          "category": "measurement",
+          "impact": "medium",
+          "summary": "From December 8 in the US, and in all markets by February 26, 2027, DVA+ geography reports attribute each impression to the location that qualified it under the campaign's targeting rather than the viewer's location at serve time — in the console, Flexible Report Builder, Ads API, AMC and Marketing Stream. Delivery is unchanged, but location trends break at the switch date and older data is not restated.",
+          "i18n": {
+            "ru": {
+              "title": "Гео-отчёты DVA+ теперь относят показы к таргетированной локации, а не к месту, где находился зритель",
+              "summary": "С 8 декабря в США, а к 26 февраля 2027 года на всех рынках, гео-отчёты DVA+ относят каждый показ к локации, по которой он прошёл таргетинг кампании, а не к местоположению зрителя в момент показа — в консоли, Flexible Report Builder, Ads API, AMC и Marketing Stream. Сами показы от этого не меняются, но динамика по локациям прерывается в дату переключения, а старые данные не пересчитываются."
+            },
+            "es": {
+              "title": "Los informes geográficos de DVA+ atribuyen ahora las impresiones a la ubicación segmentada, no a donde estaba el espectador",
+              "summary": "Desde el 8 de diciembre en EE. UU., y en todos los mercados antes del 26 de febrero de 2027, los informes geográficos de DVA+ atribuyen cada impresión a la ubicación que la hizo apta según la segmentación de la campaña, y no a la ubicación del espectador al servirse el anuncio, en la consola, Flexible Report Builder, Ads API, AMC y Marketing Stream. La entrega no cambia, pero las tendencias por ubicación se rompen en la fecha del cambio y los datos anteriores no se recalculan."
+            },
+            "sr": {
+              "title": "DVA+ geografski izveštaji sada pripisuju prikaze ciljanoj lokaciji, a ne mestu gde se gledalac nalazio",
+              "summary": "Od 8. decembra u SAD, a na svim tržištima do 26. februara 2027, DVA+ geografski izveštaji svaki prikaz pripisuju lokaciji koja ga je kvalifikovala prema ciljanju kampanje, a ne lokaciji gledaoca u trenutku prikaza — u konzoli, Flexible Report Builder-u, Ads API-ju, AMC-u i Marketing Stream-u. Isporuka se ne menja, ali se trendovi po lokacijama prekidaju na datum prelaska, a stariji podaci se ne preračunavaju."
+            }
+          }
+        },
+        {
+          "title": "Amazon's Twitch guide drops 'non-skippable' as a skippable, pay-per-view Twitch format opens in beta",
+          "url": "https://ppc.land/twitch-ads-were-unskippable-amazons-twitch-guide-no-longer-says-so/",
+          "source": "PPC Land — Pulse",
+          "published": "2026-12-16",
+          "category": "beta",
+          "impact": "medium",
+          "summary": "Amazon's 'Create a Twitch campaign' guide (US and UK) no longer calls Twitch video ads non-skippable and now defines Twitch Video campaigns as running only on Twitch's website, mobile app and CTV app. The edit coincides with the skippable Twitch format Amazon announced for a December worldwide open beta, where advertisers pay only when a viewer watches past 30 seconds, completes a shorter ad or clicks.",
+          "i18n": {
+            "ru": {
+              "title": "Amazon убрал из руководства по Twitch слово «non-skippable»: в бете открывается пропускаемый формат с оплатой за просмотр",
+              "summary": "В руководстве Amazon «Create a Twitch campaign» (США и Великобритания) видеореклама Twitch больше не называется непропускаемой, а кампании Twitch Video теперь определены как показываемые только на сайте Twitch, в мобильном приложении и в CTV-приложении. Правка совпала с пропускаемым форматом Twitch, который Amazon анонсировал для декабрьской открытой беты по всему миру: рекламодатель платит, только если зритель смотрит дольше 30 секунд, досматривает более короткое объявление или кликает."
+            },
+            "es": {
+              "title": "La guía de Twitch de Amazon deja de decir «non-skippable» mientras un formato de Twitch saltable y de pago por visualización se abre en beta",
+              "summary": "La guía «Create a Twitch campaign» de Amazon (EE. UU. y Reino Unido) ya no califica de no saltables los anuncios de vídeo de Twitch y define las campañas Twitch Video como aquellas que solo se emiten en el sitio web, la app móvil y la app de CTV de Twitch. El cambio coincide con el formato saltable de Twitch que Amazon anunció para una beta abierta mundial en diciembre, en el que el anunciante solo paga cuando el espectador ve más de 30 segundos, completa un anuncio más corto o hace clic."
+            },
+            "sr": {
+              "title": "Amazon-ov Twitch vodič više ne navodi „non-skippable“ dok se u beti otvara Twitch format koji se može preskočiti, uz plaćanje po pregledu",
+              "summary": "Amazon-ov vodič „Create a Twitch campaign“ (SAD i Velika Britanija) više ne opisuje Twitch video oglase kao oglase koji se ne mogu preskočiti i sada definiše Twitch Video kampanje kao kampanje koje se prikazuju samo na Twitch sajtu, mobilnoj aplikaciji i CTV aplikaciji. Izmena se poklapa sa Twitch formatom koji se može preskočiti, a koji je Amazon najavio za decembarsku globalnu otvorenu betu: oglašivač plaća samo kada gledalac gleda duže od 30 sekundi, odgleda kraći oglas do kraja ili klikne."
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Microsoft Programmatic",
+      "team": "programmatic",
+      "items": [
+        {
+          "title": "Microsoft Curate 2026 recap: ad-quality controls in the deal UI, DV360 Central Partner ID deals, Data Marketplace and Curate MCP server",
+          "url": "https://about.ads.microsoft.com/en/blog/post/december-2026/monetize-and-curate-2026-year-end-highlights",
+          "source": "Microsoft Advertising Blog",
+          "published": "2026-12-10",
+          "category": "feature",
+          "impact": "low",
+          "summary": "Microsoft's year-end Curate update lists what curators can now use: ad-quality controls (audit status, brands, ad servers, creatives) set per curated deal in the UI (Q4, previously API-only), one deal eligible for all DV360 Partner IDs via a Central Partner ID, a Data Marketplace of 85+ data providers, Modeled Audiences Max Reach, LinkedIn CTV audiences sold as PMP deals, S3 report delivery, and an MCP-backed Copilot plus a Curate MCP server (alpha).",
+          "i18n": {
+            "ru": {
+              "title": "Итоги 2026 года в Microsoft Curate: контроль качества рекламы в интерфейсе сделок, сделки с Central Partner ID для DV360, Data Marketplace и MCP-сервер Curate",
+              "summary": "В годовом обзоре Curate Microsoft перечисляет, что теперь доступно кураторам: контроль качества рекламы (статус проверки, бренды, адсерверы, креативы) для каждой курируемой сделки прямо в интерфейсе (с IV квартала, раньше только через API), одна сделка для всех Partner ID в DV360 через Central Partner ID, Data Marketplace с более чем 85 поставщиками данных, Modeled Audiences Max Reach, CTV-аудитории LinkedIn в виде PMP-сделок, доставка отчётов в S3, а также Copilot на базе MCP и MCP-сервер Curate (альфа)."
+            },
+            "es": {
+              "title": "Balance de 2026 de Microsoft Curate: controles de calidad publicitaria en la interfaz de deals, deals con Central Partner ID para DV360, Data Marketplace y servidor MCP de Curate",
+              "summary": "La actualización de fin de año de Curate de Microsoft enumera lo que los curadores ya pueden usar: controles de calidad publicitaria (estado de auditoría, marcas, servidores de anuncios, creatividades) configurados por cada deal curado en la interfaz (desde el cuarto trimestre; antes solo por API), un único deal válido para todos los Partner ID de DV360 mediante un Central Partner ID, un Data Marketplace con más de 85 proveedores de datos, Modeled Audiences Max Reach, audiencias de CTV de LinkedIn vendidas como deals PMP, entrega de informes en S3 y un Copilot basado en MCP junto con un servidor MCP de Curate (alfa)."
+            },
+            "sr": {
+              "title": "Microsoft Curate u 2026: kontrole kvaliteta oglasa u interfejsu za dealove, DV360 dealovi sa Central Partner ID, Data Marketplace i Curate MCP server",
+              "summary": "Microsoft-ov godišnji pregled za Curate navodi šta kuratori sada mogu da koriste: kontrole kvaliteta oglasa (status provere, brendovi, ad serveri, kreativi) podešene po kuriranom dealu u interfejsu (od četvrtog kvartala, ranije samo preko API-ja), jedan deal dostupan svim DV360 Partner ID-jevima preko Central Partner ID-ja, Data Marketplace sa više od 85 dobavljača podataka, Modeled Audiences Max Reach, LinkedIn CTV publike koje se prodaju kao PMP dealovi, isporuku izveštaja u S3 i Copilot zasnovan na MCP-u uz Curate MCP server (alfa)."
+            }
+          }
+        }
+      ]
+    }
+  ]
+}
+</script>
+
+<script>
+(function(){
+  var data;
+  try { data = JSON.parse(document.getElementById('deck-data').textContent); }
+  catch(e){ data = {period_label:'(invalid deck data)', platforms:[]}; }
+
+  var CAT = { feature:"Feature", beta:"Beta", policy:"Policy", deprecation:"Deprecation", measurement:"Measurement", api:"API", other:"Update" };
+  var IMP = {
+    high:   { label:"High",   bg:"var(--aid-pink)", fg:"#fff",            shadow:"var(--aid-blue)" },
+    medium: { label:"Medium", bg:"var(--aid-blue)", fg:"#fff",            shadow:"var(--aid-pink)" },
+    low:    { label:"Low",    bg:"#ffffff",         fg:"var(--aid-slate)", shadow:"var(--aid-lime)" }
+  };
+  // ── Stickers: randomized per edition, deterministic (same deck → same layout) ──
+  // Positions & sizes of every sticker slot are fixed; only WHICH png lands in each
+  // slot is shuffled, seeded off the edition date, so nothing shifts. Pools below
+  // control which stickers may appear where (some families clash or are reserved).
+  //   - arrows-grid / flag: not used anywhere (removed).
+  //   - folder-star: only in the "THAT'S A WRAP" block (dark-blue bg).
+  //   - paperclip: only in the HERO (section:nth-child(2)) and the WRAP block; never in cards.
+  var STK = "../assets/stickers/";
+  // General pool — no arrows-grid / flag / folder-star / paperclip.
+  var POOL_GENERAL = ["bandage-formula-pink.png","blob-face-blue.png","blob-face-green.png","blob-face-pink.png","brain-star-blue.png","brain-star-green.png","brain-star-pink.png","document-sparkle-blue.png","document-sparkle-green.png","document-sparkle-pink.png","globe-blue-pink.png","globe-green-blue.png","globe-pink-blue.png","hand-raised-blue-green.png","hand-raised-pink-blue.png","hand-raised-pink-green.png","rainbow.png","shooting-star-blue.png","shooting-star-green.png","shooting-star-pink.png","sleepy-dome-blue.png","sleepy-dome-green.png","sleepy-dome-pink.png","thumbs-up-blue-pink.png","thumbs-up-green-blue.png","thumbs-up-green-pink.png","todo-notepad-blue.png","todo-notepad-green.png","todo-notepad-pink.png"];
+  var PAPERCLIP = ["paperclip-blue-pink.png","paperclip-green-blue.png","paperclip-green-pink.png"];
+  var POOL_HERO  = POOL_GENERAL.concat(PAPERCLIP);   // hero may use paperclip
+  var POOL_CARDS = POOL_GENERAL;                      // cards: no paperclip
+  // Only these read well on the dark-blue "THAT'S A WRAP" background.
+  var POOL_WRAP = ["bandage-formula-pink.png","blob-face-green.png","blob-face-pink.png","brain-star-green.png","brain-star-pink.png","document-sparkle-green.png","document-sparkle-pink.png","folder-star-green.png","folder-star-pink.png","globe-green-blue.png","globe-pink-blue.png","hand-raised-blue-green.png","hand-raised-pink-green.png","paperclip-green-pink.png","rainbow.png","shooting-star-green.png","shooting-star-pink.png","sleepy-dome-green.png","sleepy-dome-pink.png","thumbs-up-green-blue.png","thumbs-up-green-pink.png"];
+  // Platform-heading icons stay meaningful (a shape per platform), but the colour varies.
+  var FAM = {
+    globe:  ["globe-blue-pink.png","globe-green-blue.png","globe-pink-blue.png"],
+    notepad:["todo-notepad-blue.png","todo-notepad-green.png","todo-notepad-pink.png"],
+    doc:    ["document-sparkle-blue.png","document-sparkle-green.png","document-sparkle-pink.png"],
+    brain:  ["brain-star-blue.png","brain-star-green.png","brain-star-pink.png"],
+    star:   ["shooting-star-blue.png","shooting-star-green.png","shooting-star-pink.png"],
+    dome:   ["sleepy-dome-blue.png","sleepy-dome-green.png","sleepy-dome-pink.png"]
+  };
+  // First match wins, so the longer programmatic names come before "microsoft" / "google".
+  var PF_FAM = [{k:"trade desk",f:"brain"},{k:"dv360",f:"globe"},{k:"display & video",f:"globe"},{k:"amazon",f:"star"},{k:"ctv",f:"dome"},{k:"linkedin",f:"notepad"},{k:"tiktok",f:"doc"},{k:"meta",f:"globe"},{k:"facebook",f:"globe"},{k:"microsoft",f:"globe"},{k:"bing",f:"globe"},{k:"google",f:"globe"},{k:"chatgpt",f:"doc"},{k:"openai",f:"doc"}];
+  function hashStr(s){var h=2166136261>>>0;for(var i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619)>>>0;}return h>>>0;}
+  function mulberry32(a){return function(){a|=0;a=a+0x6D2B79F5|0;var t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;};}
+  var SEED = String((typeof data!=="undefined" && (data.generated||data.period_label)) || "seed");
+  var _rng = mulberry32(hashStr(SEED));
+  function pickFrom(pool){ return STK + pool[Math.floor(_rng()*pool.length)]; }
+  // Teams, in the order the feed shows them. Each platform says which team it
+  // belongs to (`team` in the deck data); decks built before that field existed
+  // fall back to the name: Meta / TikTok / LinkedIn = Social, the programmatic
+  // platforms = Programmatic, everything else (Google Ads, Microsoft, ChatGPT Ads) =
+  // Search.
+  var TEAMS = ["search","social","programmatic"];
+  var TEAM_LABEL = { all:"All", search:"Search", social:"Social", programmatic:"Programmatic" };
+  function teamOf(pf){
+    if(pf && TEAMS.indexOf(pf.team) >= 0) return pf.team;
+    var n=((pf && pf.name)||"").toLowerCase();
+    if(/meta|tiktok|linkedin|facebook/.test(n)) return "social";
+    if(/trade desk|dv360|display & video|amazon dsp|programmatic|ctv/.test(n)) return "programmatic";
+    return "search";
+  }
+  function iconFor(name){
+    var n=(name||"").toLowerCase(), fam="globe";
+    for(var i=0;i<PF_FAM.length;i++){ if(n.indexOf(PF_FAM[i].k)>=0){ fam=PF_FAM[i].f; break; } }
+    return pickFrom(FAM[fam]);
+  }
+  // Assign the fixed decorative slots from their allowed pools (image swaps; position/size untouched).
+  var SLOT_POOL = { "dec-archive":POOL_GENERAL };
+  // Base "type" of a sticker = filename minus trailing colour tokens
+  // (blob-face-green -> blob-face, paperclip-green-pink -> paperclip, globe-blue-pink -> globe).
+  function stkType(file){ return file.replace(/\.png$/,"").replace(/(-(?:green|pink|blue))+$/,""); }
+  function pickFile(pool){ return pool[Math.floor(_rng()*pool.length)]; }
+  // Pick a file whose type differs from avoidType (fall back to any after a few tries).
+  function pickFileDistinct(pool, avoidType){
+    for(var k=0;k<16;k++){ var f=pickFile(pool); if(stkType(f)!==avoidType){ return f; } }
+    return pickFile(pool);
+  }
+  // Paired decorative slots (two stickers shown together) must be DIFFERENT types — never
+  // e.g. two smileys or two to-do lists, even in different colours. Still random per edition.
+  function assignPair(id1, id2, pool){
+    var f1=pickFile(pool), n1=document.getElementById(id1); if(n1){ n1.src=STK+f1; }
+    var f2=pickFileDistinct(pool, stkType(f1)), n2=document.getElementById(id2); if(n2){ n2.src=STK+f2; }
+  }
+  assignPair("dec-hero-1","dec-hero-2",POOL_HERO);         // hero (section:nth-child(2))
+  assignPair("dec-signoff-1","dec-signoff-2",POOL_WRAP);   // sign-off (section:nth-child(6))
+  // Single decorative slots — any sticker from their pool.
+  Object.keys(SLOT_POOL).forEach(function(id){
+    var n=document.getElementById(id); if(n){ n.src = pickFrom(SLOT_POOL[id]); }
+  });
+
+  function el(tag, style){
+    var node = document.createElement(tag);
+    if (style) for (var k in style) node.style[k] = style[k];
+    for (var i = 2; i < arguments.length; i++) {
+      var child = arguments[i];
+      if (child == null || child === false) continue;
+      node.appendChild(typeof child === "string" ? document.createTextNode(child) : child);
+    }
+    return node;
+  }
+  function img(src, style){
+    var i = document.createElement("img");
+    i.src = src; i.alt = "";
+    if (style) for (var k in style) i.style[k] = style[k];
+    return i;
+  }
+
+  // ── Language (i18n) ──────────────────────────────────────────────────────
+  // Only THREE things are translated: the hero subtitles, card titles and card
+  // summaries. Everything else — brand, filters, hero headline, section headings,
+  // dates, counters, platform names, category/impact chips, card meta, archive,
+  // sign-off, footer — is pre-baked English chrome and is never regenerated.
+  //   item.i18n          = { ru:{title,summary}, es:{…}, sr:{…} }
+  //   data.subtitles_i18n = { ru:{all,search,social,programmatic}, es:{…}, sr:{…} }
+  //   data.subtitle_i18n  = { ru:"…", es:"…", sr:"…" }   (single-subtitle decks)
+  // All optional: a missing language (or field) falls back to the English
+  // base, so decks built before i18n keep rendering unchanged.
+  var LANGS = ["en","ru","es","sr"];
+  function txt(it, field, lang){
+    if(lang !== "en" && it.i18n && it.i18n[lang] && it.i18n[lang][field]) return it.i18n[lang][field];
+    return it[field] || "";
+  }
+  // The hero subtitle follows the news filter: `subtitles.all` leads with one top
+  // story per team, `subtitles.<team>` with that team's own. Decks with a single
+  // `subtitle` show it for every filter.
+  function subtitleFor(lang, team){
+    var S = data.subtitles, SI = data.subtitles_i18n;
+    if(S){
+      var keys = [team, "all"];
+      for(var i=0;i<keys.length;i++){
+        var k = keys[i];
+        if(lang !== "en" && SI && SI[lang] && SI[lang][k]) return SI[lang][k];
+        if(S[k]) return S[k];
+      }
+    }
+    if(lang !== "en" && data.subtitle_i18n && data.subtitle_i18n[lang]) return data.subtitle_i18n[lang];
+    return data.subtitle || (data.period_label ? ("Updates published " + data.period_label) : "");
+  }
+  // Language comes from ?lang= ONLY — exactly like ?team=. No stored preference:
+  // a plain link (no param) always opens in English, so the URL alone decides
+  // what a reader sees and a shared link never renders differently for them.
+  function resolveLang(){
+    try { var q = new URLSearchParams(window.location.search).get("lang");
+          if(q && LANGS.indexOf(q.toLowerCase()) >= 0) return q.toLowerCase(); } catch(e){}
+    return "en";
+  }
+  // Same rule for the team: read here too, so the first paint already shows the
+  // right subtitle and heading (the chrome script below owns the filter control).
+  function resolveTeam(){
+    try { var q = new URLSearchParams(window.location.search).get("team");
+          if(q && (q.toLowerCase() === "all" || TEAMS.indexOf(q.toLowerCase()) >= 0)) return q.toLowerCase(); } catch(e){}
+    return "all";
+  }
+
+  // Platforms with items, grouped by team in TEAMS order; within a team the deck
+  // data's own order is kept.
+  var platforms = (data.platforms || []).filter(function(p){ return p.items && p.items.length; });
+  platforms = TEAMS.reduce(function(acc, t){ return acc.concat(platforms.filter(function(p){ return teamOf(p) === t; })); }, []);
+  var total = platforms.reduce(function(a, p){ return a + p.items.length; }, 0);
+
+  // Hero
+  var badge = data.edition_no
+    ? "● No. " + data.edition_no + " · " + (data.period_label || "")
+    : "● " + (data.period_label || "");
+  document.getElementById("d-badge").textContent = badge;
+
+  // Reading time for what the filter shows: the deck's own `read_minutes` for All
+  // news, an estimate (~30 s a card) for a single team.
+  function readMinutes(items, team){
+    return (team === "all" && data.read_minutes) || Math.max(2, Math.round(items * 0.5));
+  }
+  document.getElementById("stat-updates").textContent = total;
+  document.getElementById("stat-platforms").textContent = platforms.length;
+  document.getElementById("stat-readmin").textContent = readMinutes(total, "all");
+
+  // ── Content render (language-aware) ──────────────────────────────────────
+  // Everything a reader can re-translate is built here, so switching language
+  // just re-runs this function; the chrome above is written once. The sticker
+  // RNG is re-seeded from a fixed sub-seed at the top of every run, so card
+  // stickers and platform icons are identical in all four languages.
+  var body = document.getElementById("d-body");
+  var curLang = "en";   // read by renderArchive() to carry the language onto edition links
+  var curTeam = resolveTeam();
+
+  // "<em>Search</em> News" — the team word in the hero's italic-blue accent.
+  function headingNodes(team){
+    var em = document.createElement("em"); em.textContent = TEAM_LABEL[team] || "All";
+    return [em, document.createTextNode(" News")];
+  }
+  // The hero subtitle follows the news filter.
+  function setTeamView(team){
+    curTeam = team;
+    document.getElementById("d-subtitle").textContent = subtitleFor(curLang, team);
+  }
+
+  function renderContent(lang){
+  _rng = mulberry32(hashStr(SEED + "|body"));
+  curLang = lang;
+  document.documentElement.lang = lang;
+  body.textContent = "";
+
+  // Hero subtitle (the one line of hero copy that IS translated)
+  setTeamView(curTeam);
+
+  // Updates, grouped by team (a heading per team) and platform
+  if (!platforms.length) {
+    body.appendChild(el("p", { color:"var(--aid-mute)", fontStyle:"italic" }, "No qualifying updates in this period."));
+  }
+  var lastTeam = null;
+  platforms.forEach(function(pf){
+    var team = teamOf(pf);
+    if (team !== lastTeam) {
+      lastTeam = team;
+      var h3 = document.createElement("h3"); headingNodes(team).forEach(function(x){ h3.appendChild(x); });
+      var th = el("div", null, h3);
+      th.className = "team-head reveal"; th.setAttribute("data-team", team);
+      body.appendChild(th);
+    }
+    var heading = el("div", { display:"flex", alignItems:"center", flexWrap:"wrap", gap:"14px", marginBottom:"24px" },
+      (function(){var _pi=img(iconFor(pf.name),{width:"46px",flex:"none",filter:"drop-shadow(0 6px 10px rgba(0,0,0,.14))"});_pi.className="pf-icon";return _pi;})(),
+      el("h2", { fontFamily:"'Playfair Display',Georgia,serif", fontWeight:"800", fontSize:"38px", lineHeight:"1", margin:"0", color:"var(--aid-ink)" }, pf.name),
+      el("span", { fontFamily:"'Courier Prime',monospace", fontSize:"13px", color:"var(--aid-ink)", background:"#fff", border:"2px solid var(--aid-ink)", borderRadius:"999px", padding:"3px 12px", fontWeight:"700", whiteSpace:"nowrap", flex:"none" }, pf.items.length + (pf.items.length === 1 ? " update" : " updates")),
+      el("span", { flex:"1", height:"2px", background:"var(--aid-ink)", opacity:".14" })
+    );
+
+    var grid = el("div", { display:"grid", gridTemplateColumns:"repeat(auto-fill,minmax(min(340px,100%),1fr))", gap:"22px" });
+
+    pf.items.forEach(function(it, i){
+      var imp = IMP[(it.impact || "low").toLowerCase()] || IMP.low;
+      // Sticker on every 3rd card (fixed rhythm, not impact-driven). Which PNG lands
+      // there is still seeded-random per edition via pickFrom.
+      var wantSticker = (i % 3 === 1);
+      var stickerSrc = wantSticker ? pickFrom(POOL_CARDS) : null;
+      var bg = (i % 2 === 1) ? "var(--aid-blue-50)" : "#ffffff";
+
+      var link = el("a", { color:"inherit" }, txt(it, "title", lang));
+      link.href = it.url || "#";
+      link.target = "_blank";
+      link.rel = "noopener";
+
+      var card = el("article", { background:bg, border:"2px solid var(--aid-ink)", borderRadius:"18px", padding:"26px 26px 22px", boxShadow:"7px 8px 0 " + imp.shadow, position:"relative" },
+        stickerSrc ? img(stickerSrc, { position:"absolute", right:"18px", top:"-26px", width:"66px", "--r":"7deg", animation:"floaty 5s ease-in-out infinite", filter:"drop-shadow(0 6px 9px rgba(0,0,0,.18))" }) : null,
+        el("div", { display:"flex", gap:"8px", marginBottom:"14px", flexWrap:"wrap" },
+          el("span", { fontFamily:"'Courier Prime',monospace", fontSize:"10.5px", letterSpacing:".06em", textTransform:"uppercase", color:"var(--aid-ink)", background:"#fff", border:"1.5px solid var(--aid-ink)", borderRadius:"7px", padding:"3px 10px" }, CAT[it.category] || CAT.other),
+          el("span", { fontFamily:"'Courier Prime',monospace", fontSize:"10.5px", letterSpacing:".06em", textTransform:"uppercase", color:imp.fg, background:imp.bg, border:"1.5px solid var(--aid-ink)", borderRadius:"7px", padding:"3px 10px" }, imp.label)
+        ),
+        el("h3", { fontFamily:"'Playfair Display',Georgia,serif", fontWeight:"700", fontSize:"23px", lineHeight:"1.14", margin:"0 0 12px", color:"var(--aid-ink)" }, link),
+        el("p", { margin:"0", fontSize:"14.5px", lineHeight:"1.56", color:"var(--aid-slate)" }, txt(it, "summary", lang)),
+        el("div", { fontFamily:"'Courier Prime',monospace", fontSize:"11px", color:"var(--aid-mute)", marginTop:"16px", display:"flex", gap:"8px", alignItems:"center" },
+          el("span", { color:"var(--aid-blue)" }, "↳"), el("span", null, it.published || ""), el("span", null, "·"), el("span", null, it.source || "")
+        )
+      );
+      card.className = "card-hov";
+      grid.appendChild(card);
+    });
+
+    var _sec=el("section",{marginBottom:"56px"},heading,grid);_sec.className="reveal";_sec.setAttribute("data-team",team);body.appendChild(_sec);
+  });
+
+  renderArchive();   // its links carry ?lang=, so they follow the switch
+  // Lets the chrome script re-apply the team filter and show the new nodes.
+  document.dispatchEvent(new CustomEvent("deck:rendered", { detail:{ lang:lang } }));
+  }
+
+  var initialLang = resolveLang();
+  renderContent(initialLang);
+  // Handed to the chrome script below (which owns the header dropdowns).
+  window.__deck = { render: renderContent, langs: LANGS, lang: initialLang, setTeam: setTeamView, teams: TEAMS, teamLabel: TEAM_LABEL, readMinutes: readMinutes };
+
+  // ── Editions strip ────────────────────────────────────────────────────────
+  // Lists every OTHER edition, newest first — so an older deck also links
+  // *forward* to the editions published after it, not just back.
+  //
+  // That can't come from the deck data: a deck is a frozen file, and the edition
+  // that supersedes it does not exist yet when it is built. So the strip reads
+  // the live registry (`data/editions.json`, same origin on Pages) at view time,
+  // which means every already-published deck picks up new editions on its own,
+  // with nothing rewritten. If that read can't happen (opened from disk, offline,
+  // registry missing) it falls back to the `archive` array baked in at build
+  // time — the old behaviour, older editions only.
+  var archiveEntries = null;
+  function normalizeEdition(e){
+    return { no:e.no, label:e.period_label || e.label || "", url:e.url || "#" };
+  }
+  function isCurrentEdition(e){
+    if (data.edition_no) return e.no === data.edition_no;
+    // No edition_no in the deck data — fall back to matching the file we're on.
+    var here = (location.pathname.split("/").pop() || "");
+    return here && e.url === here;
+  }
+  function renderArchive(){
+    var sec = document.getElementById("d-archive-section");
+    var host = document.getElementById("d-archive");
+    if (!sec || !host || !archiveEntries) return;
+    var list = archiveEntries.filter(function(e){ return !isCurrentEdition(e); })
+                             .sort(function(a,b){ return (b.no||0) - (a.no||0); });
+    if (!list.length) { sec.style.display = "none"; return; }
+    host.textContent = "";
+    list.forEach(function(a){
+      var link = el("a", { fontFamily:"'Courier Prime',monospace", fontSize:"12.5px", color:"var(--aid-ink)", background:"#fff", border:"2px solid var(--aid-ink)", borderRadius:"12px", padding:"12px 18px", boxShadow:"3px 3px 0 var(--aid-ink)", display:"flex", flexDirection:"column", gap:"3px" },
+        el("span", { fontWeight:"700" }, "No. " + a.no),
+        el("span", { color:"var(--aid-mute)" }, a.label)
+      );
+      // Carry the reader's language onto the edition they're opening. This is NOT a
+      // stored preference: the link spells the language out in its own URL, so the
+      // destination still reads it from ?lang= like any other visit. A bare link —
+      // from Slack, a bookmark, anywhere outside this page — still opens in English.
+      link.href = a.url + (curLang !== "en" ? "?lang=" + curLang : "");
+      host.appendChild(link);
+    });
+    sec.style.display = "";
+    collapseArchive();
+  }
+  // Keep the strip to a single row until the reader asks for the rest — with a
+  // dozen editions it would otherwise become a wall of cards. Which cards fit is
+  // measured, not a fixed count, because the row holds ~4–6 on a desktop and only
+  // one on a phone; anything whose top edge sits below the first card's is a
+  // second row and gets hidden. Re-measured on resize.
+  // ARCHIVE_MIN is the floor: a phone fits one card per row, and collapsing to a
+  // single lonely card reads as broken rather than tidy, so the three most recent
+  // editions always stay visible even when that spills onto extra rows.
+  var ARCHIVE_MIN = 3;
+  var archiveExpanded = false;
+  function collapseArchive(){
+    var host = document.getElementById("d-archive");
+    var btn = document.getElementById("d-archive-more");
+    if (!host || !btn) return;
+    var cards = [].slice.call(host.children);
+    cards.forEach(function(c){ c.classList.remove("ed-hidden"); });   // measure them all laid out
+    var firstTop = cards.length ? cards[0].offsetTop : 0;
+    var overflow = cards.filter(function(c, i){ return i >= ARCHIVE_MIN && c.offsetTop > firstTop; });
+    if (!archiveExpanded) overflow.forEach(function(c){ c.classList.add("ed-hidden"); });
+    if (!overflow.length) { btn.style.display = "none"; return; }   // one row already
+    btn.style.display = "";
+    btn.textContent = archiveExpanded ? "Show fewer editions" : ("View all " + cards.length + " editions");
+    btn.setAttribute("aria-expanded", archiveExpanded ? "true" : "false");
+  }
+  (function(){
+    var btn = document.getElementById("d-archive-more");
+    if (btn) btn.addEventListener("click", function(){ archiveExpanded = !archiveExpanded; collapseArchive(); });
+    var t; window.addEventListener("resize", function(){ clearTimeout(t); t = setTimeout(collapseArchive, 120); });
+  })();
+  // Baked fallback first, so the strip is populated even with no network…
+  if (data.archive && data.archive.length) {
+    archiveEntries = data.archive.map(normalizeEdition);
+    renderArchive();
+  }
+  // …then upgrade to the live registry when it's reachable.
+  try {
+    fetch("../data/editions.json", { cache:"no-cache" })
+      .then(function(r){ return r.ok ? r.json() : null; })
+      .then(function(j){ if (j && j.length) { archiveEntries = j.map(normalizeEdition); renderArchive(); } })
+      .catch(function(){});
+  } catch(e){}
+
+  // Footer
+  document.getElementById("d-footer").textContent =
+    total + " update" + (total === 1 ? "" : "s") + " · " + (data.period_label || "");
+  document.getElementById("d-credit").textContent =
+    "Made for MPO Team with 💜 by " + (data.author || "Ivan Potekhin");
+  document.title = "Ad Platform News Digest — " + (data.period_label || "");
+})();
+</script>
+<script>
+(function(){
+  var reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  // ── Header dropdowns ──
+  // One open at a time; click outside or Esc closes. On desktop the news filter
+  // renders as a segmented slider and its toggle is hidden, so this only drives
+  // the language pill there; on phones it drives both.
+  var openDD=null;
+  function panelFor(dd){ if(!dd.__panel) dd.__panel=dd.querySelector(".opts"); return dd.__panel; }
+  function closeDD(){
+    if(!openDD) return;
+    var dd=openDD, panel=panelFor(dd);
+    panel.classList.remove("open");
+    panel.style.cssText="";                       // drop the fixed-position placement
+    if(panel.parentNode!==dd) dd.appendChild(panel);   // return it to its control
+    dd.classList.remove("open");
+    var t=dd.querySelector(".dd-toggle"); if(t) t.setAttribute("aria-expanded","false");
+    openDD=null;
+  }
+  function openPanel(dd){
+    var panel=panelFor(dd), tog=dd.querySelector(".dd-toggle");
+    // Move the panel onto <body> before showing it. The sticky header has its own
+    // backdrop-filter, and a backdrop-filter nested inside another one sees an empty
+    // backdrop — the popup would show zero blur. On <body> it frosts the real page.
+    if(panel.parentNode!==document.body) document.body.appendChild(panel);
+    var r=tog.getBoundingClientRect();
+    panel.style.position="fixed";
+    panel.style.top=(r.bottom+9)+"px";
+    panel.style.right=(window.innerWidth-r.right)+"px";
+    panel.style.minWidth=r.width+"px";
+    panel.classList.add("open");
+    dd.classList.add("open");
+    tog.setAttribute("aria-expanded","true");
+    openDD=dd;
+  }
+  document.addEventListener("click", function(e){
+    if(!e.target.closest) return;
+    var tog=e.target.closest(".dd-toggle");
+    if(tog){
+      var dd=tog.closest(".dd"), wasOpen=(openDD===dd);
+      closeDD();
+      if(!wasOpen) openPanel(dd);
+      return;
+    }
+    // An open panel lives on <body>, so "inside" means inside .opts, not inside .dd.
+    if(!e.target.closest(".opts")) closeDD();
+  });
+  document.addEventListener("keydown", function(e){ if(e.key==="Escape") closeDD(); });
+  // The placement is a one-shot measurement, so anything that moves the toggle
+  // closes the panel rather than leaving it stranded.
+  window.addEventListener("scroll", closeDD, true);
+
+  // ?team= / ?lang= stay in the address bar so a reader can copy the link they see.
+  function setParam(key, val, dflt){
+    if(!(window.history && history.replaceState)) return;
+    try{
+      var u=new URL(window.location.href);
+      if(val===dflt){ u.searchParams.delete(key); } else { u.searchParams.set(key, val); }
+      history.replaceState(null,"",u.toString());
+    }catch(e){}
+  }
+
+  // News filter
+  var filter=document.getElementById("news-filter");
+  var curTeam="all";
+  if(filter){
+    var opts=filter.querySelector(".opts");
+    var btns=[].slice.call(filter.querySelectorAll(".flt"));
+    var fcur=filter.querySelector(".dd-cur");
+    var ind=document.createElement("div"); ind.className="flt-ind"; opts.insertBefore(ind, opts.firstChild);
+    function moveInd(btn){ ind.style.width=btn.offsetWidth+"px"; ind.style.transform="translateX("+btn.offsetLeft+"px)"; }
+    function apply(team){
+      var secs=[].slice.call(document.querySelectorAll('#d-body > section'));
+      secs.forEach(function(s){ s.style.display=(team==="all"||s.getAttribute("data-team")===team)?"":"none"; });
+      // Team headings: every one in All news, only the selected team's otherwise.
+      [].forEach.call(document.querySelectorAll('#d-body > .team-head'), function(h){ h.style.display=(team==="all"||h.getAttribute("data-team")===team)?"":"none"; });
+      var vis=secs.filter(function(s){return s.style.display!=="none";});
+      var items=0; vis.forEach(function(s){ items+=s.querySelectorAll('article').length; });
+      var su=document.getElementById('stat-updates'); if(su) su.textContent=items;
+      var sp=document.getElementById('stat-platforms'); if(sp) sp.textContent=vis.length;
+      var sr=document.getElementById('stat-readmin'); if(sr && window.__deck && window.__deck.readMinutes) sr.textContent=window.__deck.readMinutes(items, team);
+      // A team with nothing this edition (e.g. an older deck opened with ?team=programmatic).
+      var empty=document.getElementById('d-team-empty');
+      if(empty){
+        var lbl=(window.__deck && window.__deck.teamLabel && window.__deck.teamLabel[team]) || team;
+        empty.textContent = (team!=="all" && secs.length && !vis.length) ? ("No " + lbl + " updates in this edition.") : "";
+        empty.style.display = empty.textContent ? "" : "none";
+      }
+      if(window.__deck && window.__deck.setTeam) window.__deck.setTeam(team);
+    }
+    function btnFor(team){ for(var i=0;i<btns.length;i++){ if(btns[i].getAttribute("data-team")===team) return btns[i]; } return null; }
+    function select(team, updateURL){
+      var b=btnFor(team); if(!b) return;
+      curTeam=team;
+      btns.forEach(function(x){x.classList.remove("active");}); b.classList.add("active");
+      moveInd(b); if(fcur) fcur.textContent=b.textContent; apply(team);
+      if(updateURL) setParam("team", team, "all");
+    }
+    btns.forEach(function(b){ b.addEventListener("click", function(){ select(b.getAttribute("data-team"), true); closeDD(); }); });
+    // Deep link: ?team=search|social|programmatic (|all) opens the deck with that filter
+    // pre-applied. Routine 2 uses this to send each team a link straight to its own
+    // view; readers can switch to All news in the header. Unknown/absent value falls
+    // back to "all".
+    var want="all";
+    try{ var q=new URLSearchParams(window.location.search).get("team"); if(q){ q=q.toLowerCase(); if(btnFor(q)){ want=q; } } }catch(e){}
+    requestAnimationFrame(function(){ select(want, false); });
+    // A language switch rebuilds #d-body, so re-apply the current filter to it.
+    document.addEventListener("deck:rendered", function(){ apply(curTeam); });
+    window.addEventListener("resize", function(){ closeDD(); var a=filter.querySelector(".flt.active"); if(a) moveInd(a); });
+  }
+
+  // Language switcher — swaps card titles/summaries + the hero subtitle (see the
+  // render script above); every other string on the page stays English.
+  var langDD=document.getElementById("lang-dd");
+  if(langDD && window.__deck){
+    var lbtns=[].slice.call(langDD.querySelectorAll(".lng"));
+    var lcur=langDD.querySelector(".dd-cur");
+    function selectLang(lang, rerender){
+      var b=null;
+      lbtns.forEach(function(x){ var on=x.getAttribute("data-lang")===lang; x.classList.toggle("active",on); if(on) b=x; });
+      if(!b) return;
+      if(lcur) lcur.textContent=b.textContent;
+      if(rerender){
+        window.__deck.render(lang);
+        setParam("lang", lang, "en");   // URL only — the choice is not stored
+      }
+    }
+    lbtns.forEach(function(b){ b.addEventListener("click", function(){ selectLang(b.getAttribute("data-lang"), true); closeDD(); }); });
+    selectLang(window.__deck.lang, false);   // first render already used this language
+  }
+
+  // Sticker entrance (exclude platform icons and always-static stickers like Past editions)
+  var stickers=[].slice.call(document.querySelectorAll("img")).filter(function(i){ return !i.classList.contains("pf-icon") && !i.classList.contains("stk-static"); });
+  if(reduce || !("IntersectionObserver" in window)){ stickers.forEach(function(i){ i.classList.add("stk-in","shown"); }); }
+  else {
+    stickers.forEach(function(i){ i.classList.add("stk-in"); });
+    // Wide, randomized delay so stickers in view pop in one-by-one (chaotic), not all at once.
+    var so=new IntersectionObserver(function(es){ es.forEach(function(e){ if(e.isIntersecting){ var t=e.target; setTimeout(function(){t.classList.add("shown");}, 120 + Math.random()*1000); so.unobserve(t);} }); },{threshold:.15});
+    stickers.forEach(function(i){ so.observe(i); });
+  }
+
+  // Section reveal
+  var reveals=[].slice.call(document.querySelectorAll(".reveal"));
+  if(reduce || !("IntersectionObserver" in window)){ reveals.forEach(function(r){ r.classList.add("shown"); }); }
+  else { var ro=new IntersectionObserver(function(es){ es.forEach(function(e){ if(e.isIntersecting){ e.target.classList.add("shown"); ro.unobserve(e.target);} }); },{threshold:.08}); reveals.forEach(function(r){ ro.observe(r); }); }
+
+  // On a language switch the whole body is replaced. Show the new nodes at once
+  // instead of replaying the scroll entrance — the reader is mid-page and would
+  // otherwise watch the deck blank out and fade back in.
+  document.addEventListener("deck:rendered", function(){
+    [].forEach.call(document.querySelectorAll("#d-body img"), function(i){ if(!i.classList.contains("pf-icon")) i.classList.add("stk-in","shown"); });
+    [].forEach.call(document.querySelectorAll("#d-body .reveal"), function(r){ r.classList.add("shown"); });
+  });
+
+  // Typewriter (preserves inline-styled segments like the italic "Bi-Weekly")
+  function typewrite(node){
+    if(!node) return;
+    var segs=[]; [].forEach.call(node.childNodes, function(n){
+      if(n.nodeType===3) segs.push({t:n.nodeValue,s:null,tag:null});
+      else if(n.nodeType===1){
+        if(n.tagName==="BR") segs.push({br:true});
+        else segs.push({t:n.textContent,s:n.getAttribute("style"),tag:n.tagName});
+      }
+    });
+    // Reserve the fully-laid-out height BEFORE clearing so the block doesn't grow
+    // line-by-line while typing (the phrase wraps to 2 lines).
+    node.style.minHeight = node.offsetHeight + "px";
+    node.textContent=""; node.classList.add("tw-caret");
+    var si=0,ci=0,cur=null;
+    (function step(){
+      if(si>=segs.length){ node.classList.remove("tw-caret"); return; }
+      var seg=segs[si];
+      if(seg.br){ node.appendChild(document.createElement("br")); si++; ci=0; cur=null; return step(); }
+      if(ci===0){ if(seg.s!==null){ cur=document.createElement(seg.tag||"span"); if(seg.s) cur.setAttribute("style",seg.s); node.appendChild(cur);} else cur=null; }
+      var ch=seg.t.charAt(ci); if(cur) cur.textContent+=ch; else node.appendChild(document.createTextNode(ch));
+      ci++; if(ci>=seg.t.length){ si++; ci=0; }
+      setTimeout(step, 34);
+    })();
+  }
+  if(!reduce){
+    // Typewriter runs only on the bottom sign-off heading (the hero shows immediately).
+    var wrap=document.getElementById("wrap-title");
+    if(wrap && "IntersectionObserver" in window){ var did=false; var wo=new IntersectionObserver(function(es){ es.forEach(function(e){ if(e.isIntersecting && !did){ did=true; typewrite(wrap); wo.unobserve(e.target);} }); },{threshold:.4}); wo.observe(wrap); }
+  }
+})();
+</script>
+
+<!-- Link-click tracking -> dataLayer (for GTM triggers) -->
+<script>
+(function(){
+  window.dataLayer = window.dataLayer || [];
+  document.addEventListener("click", function(e){
+    var a = e.target && e.target.closest ? e.target.closest("a[href]") : null;
+    if(!a) return;
+    var host=""; try{ host=new URL(a.href).hostname; }catch(_){}
+    var sec = a.closest("#d-body > section[data-team]");
+    var h2 = sec ? sec.querySelector("h2") : null;
+    var loc = a.closest("article") ? "card" : (a.closest("#d-archive") ? "archive" : "other");
+    var af = document.querySelector("#news-filter .flt.active");
+    window.dataLayer.push({
+      event: "link_click",
+      link_url: a.href,
+      link_text: (a.textContent||"").trim().slice(0,140),
+      link_domain: host,
+      link_team: sec ? sec.getAttribute("data-team") : "",
+      link_platform: h2 ? h2.textContent.trim() : "",
+      link_location: loc,
+      active_filter: af ? af.getAttribute("data-team") : ""
+    });
+  }, true);
+})();
+</script>
+</body>
+</html>
