@@ -5451,7 +5451,8 @@
     "category": "measurement",
     "impact": "low",
     "collected": true,
-    "presented": false
+    "presented": false,
+    "expired": true
   },
   {
     "id": "995f81ce42e9",
@@ -5466,7 +5467,8 @@
     "category": "policy",
     "impact": "low",
     "collected": true,
-    "presented": false
+    "presented": false,
+    "expired": true
   },
   {
     "id": "0109840ddfb4",
@@ -5481,7 +5483,8 @@
     "category": "policy",
     "impact": "low",
     "collected": true,
-    "presented": false
+    "presented": false,
+    "expired": true
   },
   {
     "id": "41254da6cf07",
@@ -5496,7 +5499,8 @@
     "category": "beta",
     "impact": "low",
     "collected": true,
-    "presented": false
+    "presented": false,
+    "expired": true
   },
   {
     "id": "60dcad2fc344",
@@ -5526,7 +5530,8 @@
     "category": "measurement",
     "impact": "low",
     "collected": true,
-    "presented": false
+    "presented": false,
+    "expired": true
   },
   {
     "id": "d7590c0df73c",
@@ -5541,7 +5546,8 @@
     "category": "api",
     "impact": "medium",
     "collected": true,
-    "presented": false
+    "presented": false,
+    "expired": true
   },
   {
     "id": "b4b16a6ce0b3",
@@ -5556,7 +5562,8 @@
     "category": "measurement",
     "impact": "medium",
     "collected": true,
-    "presented": false
+    "presented": false,
+    "expired": true
   },
   {
     "id": "2db6f3502323",
@@ -5571,7 +5578,8 @@
     "category": "feature",
     "impact": "low",
     "collected": true,
-    "presented": false
+    "presented": false,
+    "expired": true
   },
   {
     "id": "9fbeb592feb1",
@@ -5586,7 +5594,8 @@
     "category": "feature",
     "impact": "low",
     "collected": true,
-    "presented": false
+    "presented": false,
+    "expired": true
   },
   {
     "id": "832650ec1d74",
@@ -5601,7 +5610,8 @@
     "category": "feature",
     "impact": "medium",
     "collected": true,
-    "presented": false
+    "presented": false,
+    "expired": true
   },
   {
     "id": "820868e9b6b5",
@@ -5631,7 +5641,8 @@
     "category": "beta",
     "impact": "low",
     "collected": true,
-    "presented": false
+    "presented": false,
+    "expired": true
   },
   {
     "id": "462ab091aaf6",
@@ -5646,7 +5657,8 @@
     "category": "measurement",
     "impact": "medium",
     "collected": true,
-    "presented": false
+    "presented": false,
+    "expired": true
   },
   {
     "id": "946d185997ff",
@@ -5661,7 +5673,8 @@
     "category": "feature",
     "impact": "low",
     "collected": true,
-    "presented": false
+    "presented": false,
+    "expired": true
   },
   {
     "id": "8394a267d585",
@@ -5676,7 +5689,8 @@
     "category": "beta",
     "impact": "medium",
     "collected": true,
-    "presented": false
+    "presented": false,
+    "expired": true
   },
   {
     "id": "534719f49270",
@@ -5691,7 +5705,8 @@
     "category": "feature",
     "impact": "medium",
     "collected": true,
-    "presented": false
+    "presented": false,
+    "expired": true
   },
   {
     "id": "0cc0c70b01e8",
@@ -5706,7 +5721,8 @@
     "category": "feature",
     "impact": "low",
     "collected": true,
-    "presented": false
+    "presented": false,
+    "expired": true
   },
   {
     "id": "23fc0c606064",
@@ -5721,7 +5737,8 @@
     "category": "feature",
     "impact": "medium",
     "collected": true,
-    "presented": false
+    "presented": false,
+    "expired": true
   },
   {
     "id": "dc59dc75e8d4",
@@ -5736,7 +5753,8 @@
     "category": "policy",
     "impact": "low",
     "collected": true,
-    "presented": false
+    "presented": false,
+    "expired": true
   },
   {
     "id": "0a4e2be58fec",
@@ -5751,7 +5769,8 @@
     "category": "policy",
     "impact": "medium",
     "collected": true,
-    "presented": false
+    "presented": false,
+    "expired": true
   },
   {
     "id": "38b2d1ebca7a",
@@ -5766,7 +5785,8 @@
     "category": "beta",
     "impact": "medium",
     "collected": true,
-    "presented": false
+    "presented": false,
+    "expired": true
   },
   {
     "id": "d0d0ba856549",
@@ -5781,7 +5801,8 @@
     "category": "measurement",
     "impact": "medium",
     "collected": true,
-    "presented": false
+    "presented": false,
+    "expired": true
   },
   {
     "id": "775004303461",
@@ -5796,7 +5817,8 @@
     "category": "beta",
     "impact": "low",
     "collected": true,
-    "presented": false
+    "presented": false,
+    "expired": true
   },
   {
     "id": "b00828477201",
@@ -5811,7 +5833,8 @@
     "category": "policy",
     "impact": "low",
     "collected": true,
-    "presented": false
+    "presented": false,
+    "expired": true
   },
   {
     "id": "70f176791345",
@@ -5841,7 +5864,8 @@
     "category": "policy",
     "impact": "medium",
     "collected": true,
-    "presented": false
+    "presented": false,
+    "expired": true
   },
   {
     "id": "8abde54619b6",
@@ -5871,7 +5895,8 @@
     "category": "beta",
     "impact": "low",
     "collected": true,
-    "presented": false
+    "presented": false,
+    "expired": true
   },
   {
     "id": "4b44cc849613",
@@ -5886,7 +5911,8 @@
     "category": "feature",
     "impact": "low",
     "collected": true,
-    "presented": false
+    "presented": false,
+    "expired": true
   },
   {
     "id": "798e3aa5eeaf",
@@ -5976,7 +6002,8 @@
     "category": "feature",
     "impact": "low",
     "collected": true,
-    "presented": false
+    "presented": false,
+    "expired": true
   },
   {
     "id": "65a3d4e223e7",
@@ -5991,7 +6018,8 @@
     "category": "feature",
     "impact": "low",
     "collected": true,
-    "presented": false
+    "presented": false,
+    "expired": true
   },
   {
     "id": "ee6f4360f015",
@@ -6051,7 +6079,8 @@
     "category": "feature",
     "impact": "medium",
     "collected": true,
-    "presented": false
+    "presented": false,
+    "expired": true
   },
   {
     "id": "3b7f052fbb25",
@@ -6081,7 +6110,8 @@
     "category": "measurement",
     "impact": "low",
     "collected": true,
-    "presented": false
+    "presented": false,
+    "expired": true
   },
   {
     "id": "9382fc4c5521",
@@ -6096,7 +6126,8 @@
     "category": "measurement",
     "impact": "low",
     "collected": true,
-    "presented": false
+    "presented": false,
+    "expired": true
   },
   {
     "id": "e98529d875f4",
@@ -6111,7 +6142,8 @@
     "category": "policy",
     "impact": "medium",
     "collected": true,
-    "presented": false
+    "presented": false,
+    "expired": true
   },
   {
     "id": "b8488ef536be",
@@ -6126,7 +6158,8 @@
     "category": "policy",
     "impact": "medium",
     "collected": true,
-    "presented": false
+    "presented": false,
+    "expired": true
   },
   {
     "id": "88be6053cd25",
@@ -6141,7 +6174,8 @@
     "category": "policy",
     "impact": "low",
     "collected": true,
-    "presented": false
+    "presented": false,
+    "expired": true
   },
   {
     "id": "b0650eaa4bd4",
@@ -6156,7 +6190,8 @@
     "category": "policy",
     "impact": "low",
     "collected": true,
-    "presented": false
+    "presented": false,
+    "expired": true
   },
   {
     "id": "980a40617098",
@@ -6171,7 +6206,8 @@
     "category": "feature",
     "impact": "low",
     "collected": true,
-    "presented": false
+    "presented": false,
+    "expired": true
   },
   {
     "id": "2d050945b142",
@@ -6186,7 +6222,8 @@
     "category": "measurement",
     "impact": "low",
     "collected": true,
-    "presented": false
+    "presented": false,
+    "expired": true
   },
   {
     "id": "beafe2d1087d",
@@ -6201,7 +6238,8 @@
     "category": "feature",
     "impact": "medium",
     "collected": true,
-    "presented": false
+    "presented": false,
+    "expired": true
   },
   {
     "id": "36ffce0a681f",
@@ -6216,7 +6254,8 @@
     "category": "feature",
     "impact": "medium",
     "collected": true,
-    "presented": false
+    "presented": false,
+    "expired": true
   },
   {
     "id": "00765480a049",
@@ -6231,7 +6270,8 @@
     "category": "deprecation",
     "impact": "medium",
     "collected": true,
-    "presented": false
+    "presented": false,
+    "expired": true
   },
   {
     "id": "10126df2ceaa",
@@ -6246,7 +6286,8 @@
     "category": "feature",
     "impact": "low",
     "collected": true,
-    "presented": false
+    "presented": false,
+    "expired": true
   },
   {
     "id": "4be18a0f8a68",
@@ -6261,7 +6302,8 @@
     "category": "policy",
     "impact": "low",
     "collected": true,
-    "presented": false
+    "presented": false,
+    "expired": true
   },
   {
     "id": "c07539a12f98",
@@ -6276,7 +6318,8 @@
     "category": "feature",
     "impact": "medium",
     "collected": true,
-    "presented": false
+    "presented": false,
+    "expired": true
   },
   {
     "id": "e465d784e66b",
@@ -6291,7 +6334,8 @@
     "category": "measurement",
     "impact": "low",
     "collected": true,
-    "presented": false
+    "presented": false,
+    "expired": true
   },
   {
     "id": "bdca04d796c4",
@@ -6306,7 +6350,8 @@
     "category": "measurement",
     "impact": "low",
     "collected": true,
-    "presented": false
+    "presented": false,
+    "expired": true
   },
   {
     "id": "21165d8ed877",
@@ -6321,7 +6366,8 @@
     "category": "measurement",
     "impact": "medium",
     "collected": true,
-    "presented": false
+    "presented": false,
+    "expired": true
   },
   {
     "id": "330f15aabecc",
@@ -6336,7 +6382,8 @@
     "category": "feature",
     "impact": "low",
     "collected": true,
-    "presented": false
+    "presented": false,
+    "expired": true
   },
   {
     "id": "461b5db3edc8",
@@ -6351,7 +6398,8 @@
     "category": "feature",
     "impact": "low",
     "collected": true,
-    "presented": false
+    "presented": false,
+    "expired": true
   },
   {
     "id": "fdb6cca6d804",
@@ -6366,7 +6414,8 @@
     "category": "measurement",
     "impact": "low",
     "collected": true,
-    "presented": false
+    "presented": false,
+    "expired": true
   },
   {
     "id": "82f21032f444",
@@ -6381,7 +6430,8 @@
     "category": "beta",
     "impact": "low",
     "collected": true,
-    "presented": false
+    "presented": false,
+    "expired": true
   },
   {
     "id": "bdeab38e4949",
@@ -6396,7 +6446,8 @@
     "category": "measurement",
     "impact": "medium",
     "collected": true,
-    "presented": false
+    "presented": false,
+    "expired": true
   },
   {
     "id": "edd5559b4cc8",
@@ -6411,7 +6462,8 @@
     "category": "beta",
     "impact": "low",
     "collected": true,
-    "presented": false
+    "presented": false,
+    "expired": true
   },
   {
     "id": "6b3f8894bf8f",
@@ -6426,7 +6478,8 @@
     "category": "policy",
     "impact": "medium",
     "collected": true,
-    "presented": false
+    "presented": false,
+    "expired": true
   },
   {
     "id": "db80dd2a0a2d",
@@ -6456,7 +6509,8 @@
     "category": "policy",
     "impact": "medium",
     "collected": true,
-    "presented": false
+    "presented": false,
+    "expired": true
   },
   {
     "id": "242d135f479e",
@@ -6471,7 +6525,8 @@
     "category": "beta",
     "impact": "low",
     "collected": true,
-    "presented": false
+    "presented": false,
+    "expired": true
   },
   {
     "id": "87903850714d",
@@ -6486,7 +6541,8 @@
     "category": "feature",
     "impact": "medium",
     "collected": true,
-    "presented": false
+    "presented": false,
+    "expired": true
   },
   {
     "id": "854b14aaf0fd",
@@ -6501,7 +6557,8 @@
     "category": "feature",
     "impact": "low",
     "collected": true,
-    "presented": false
+    "presented": false,
+    "expired": true
   },
   {
     "id": "f4cd068f8b05",
@@ -6516,7 +6573,8 @@
     "category": "feature",
     "impact": "medium",
     "collected": true,
-    "presented": false
+    "presented": false,
+    "expired": true
   },
   {
     "id": "218b1c830a54",
@@ -6546,7 +6604,8 @@
     "category": "api",
     "impact": "low",
     "collected": true,
-    "presented": false
+    "presented": false,
+    "expired": true
   },
   {
     "id": "73a71494d844",
@@ -6561,7 +6620,8 @@
     "category": "measurement",
     "impact": "low",
     "collected": true,
-    "presented": false
+    "presented": false,
+    "expired": true
   },
   {
     "id": "9ad03d40325c",
@@ -6576,7 +6636,8 @@
     "category": "feature",
     "impact": "low",
     "collected": true,
-    "presented": false
+    "presented": false,
+    "expired": true
   },
   {
     "id": "05948da19bc2",
@@ -6591,7 +6652,8 @@
     "category": "measurement",
     "impact": "medium",
     "collected": true,
-    "presented": false
+    "presented": false,
+    "expired": true
   },
   {
     "id": "13694df81507",
@@ -6606,7 +6668,8 @@
     "category": "measurement",
     "impact": "low",
     "collected": true,
-    "presented": false
+    "presented": false,
+    "expired": true
   },
   {
     "id": "c9266d73c698",
@@ -6621,7 +6684,8 @@
     "category": "measurement",
     "impact": "low",
     "collected": true,
-    "presented": false
+    "presented": false,
+    "expired": true
   },
   {
     "id": "725be82ab71d",
@@ -6636,7 +6700,8 @@
     "category": "policy",
     "impact": "medium",
     "collected": true,
-    "presented": false
+    "presented": false,
+    "expired": true
   },
   {
     "id": "6f8ac98b3f5c",
@@ -6651,7 +6716,8 @@
     "category": "measurement",
     "impact": "low",
     "collected": true,
-    "presented": false
+    "presented": false,
+    "expired": true
   },
   {
     "id": "6b5cb54ab57b",
@@ -6741,7 +6807,8 @@
     "category": "api",
     "impact": "low",
     "collected": true,
-    "presented": false
+    "presented": false,
+    "expired": true
   },
   {
     "id": "09ab87e3d195",
@@ -6756,7 +6823,8 @@
     "category": "beta",
     "impact": "low",
     "collected": true,
-    "presented": false
+    "presented": false,
+    "expired": true
   },
   {
     "id": "b88780060aba",
@@ -6771,7 +6839,8 @@
     "category": "feature",
     "impact": "low",
     "collected": true,
-    "presented": false
+    "presented": false,
+    "expired": true
   },
   {
     "id": "c10d051be370",
@@ -6921,7 +6990,8 @@
     "category": "measurement",
     "impact": "low",
     "collected": true,
-    "presented": false
+    "presented": false,
+    "expired": true
   },
   {
     "id": "c32204a00575",
@@ -6936,7 +7006,8 @@
     "category": "measurement",
     "impact": "low",
     "collected": true,
-    "presented": false
+    "presented": false,
+    "expired": true
   },
   {
     "id": "379b56a9c270",
@@ -6951,7 +7022,8 @@
     "category": "feature",
     "impact": "low",
     "collected": true,
-    "presented": false
+    "presented": false,
+    "expired": true
   },
   {
     "id": "2e59e05c6fe1",
@@ -6966,7 +7038,8 @@
     "category": "policy",
     "impact": "low",
     "collected": true,
-    "presented": false
+    "presented": false,
+    "expired": true
   },
   {
     "id": "f829726a25af",
@@ -6981,7 +7054,8 @@
     "category": "policy",
     "impact": "low",
     "collected": true,
-    "presented": false
+    "presented": false,
+    "expired": true
   },
   {
     "id": "c70726e4b588",
@@ -7774,7 +7848,7 @@
     "first_seen": "2026-12-08T07:08:49Z",
     "summary": "Google Ads documented featured actions, a beta that shows a Google-branded 'Sponsored' banner at the top of the landing page when a Search ad is tapped in the Google Search app, with one dynamically chosen action such as Call, WhatsApp or Request demo. It is on by default for campaigns that bid toward calls, messages or lead forms and must be turned off per action type; there is no extra charge, leads are tracked without site tags, and the help page doesn't say how they show in reports.",
     "category": "beta",
-    "impact": "medium",
+    "impact": "high",
     "collected": true,
     "presented": false
   },
