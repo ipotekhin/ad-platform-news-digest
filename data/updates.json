@@ -7850,7 +7850,7 @@
     "category": "beta",
     "impact": "high",
     "collected": true,
-    "presented": false
+    "presented": true
   },
   {
     "id": "873de25fb84a",
@@ -7985,7 +7985,7 @@
     "category": "other",
     "impact": "low",
     "collected": true,
-    "presented": false
+    "presented": true
   },
   {
     "id": "4bbfd848dab6",
@@ -8390,7 +8390,7 @@
     "category": "feature",
     "impact": "medium",
     "collected": true,
-    "presented": false
+    "presented": true
   },
   {
     "id": "72e93c0f6407",
@@ -8495,7 +8495,7 @@
     "category": "policy",
     "impact": "low",
     "collected": true,
-    "presented": false
+    "presented": true
   },
   {
     "id": "0d303436be85",
@@ -8510,7 +8510,7 @@
     "category": "measurement",
     "impact": "medium",
     "collected": true,
-    "presented": false
+    "presented": true
   },
   {
     "id": "429fc82a8759",
@@ -8555,7 +8555,7 @@
     "category": "measurement",
     "impact": "low",
     "collected": true,
-    "presented": false
+    "presented": true
   },
   {
     "id": "2198cc42bdc5",
@@ -8585,7 +8585,7 @@
     "category": "feature",
     "impact": "medium",
     "collected": true,
-    "presented": false
+    "presented": true
   },
   {
     "id": "92f5630bb0a9",
@@ -8675,7 +8675,7 @@
     "category": "measurement",
     "impact": "medium",
     "collected": true,
-    "presented": false
+    "presented": true
   },
   {
     "id": "2676f18da39c",
@@ -8750,7 +8750,7 @@
     "category": "feature",
     "impact": "medium",
     "collected": true,
-    "presented": false
+    "presented": true
   },
   {
     "id": "a6ac5c75f9bd",
@@ -8765,7 +8765,7 @@
     "category": "feature",
     "impact": "low",
     "collected": true,
-    "presented": false
+    "presented": true
   },
   {
     "id": "b552fcf68a07",
@@ -8780,7 +8780,7 @@
     "category": "feature",
     "impact": "medium",
     "collected": true,
-    "presented": false
+    "presented": true
   },
   {
     "id": "b7c16ee1bc61",
@@ -8825,7 +8825,7 @@
     "category": "measurement",
     "impact": "medium",
     "collected": true,
-    "presented": false
+    "presented": true
   },
   {
     "id": "770e0b724dac",
@@ -8855,7 +8855,7 @@
     "category": "feature",
     "impact": "medium",
     "collected": true,
-    "presented": false
+    "presented": true
   },
   {
     "id": "1e2ac7833c90",
@@ -8870,7 +8870,7 @@
     "category": "other",
     "impact": "medium",
     "collected": true,
-    "presented": false
+    "presented": true
   },
   {
     "id": "519199e5df72",
@@ -8900,7 +8900,7 @@
     "category": "api",
     "impact": "medium",
     "collected": true,
-    "presented": false
+    "presented": true
   },
   {
     "id": "72f893259353",
@@ -8990,7 +8990,7 @@
     "category": "feature",
     "impact": "low",
     "collected": true,
-    "presented": false
+    "presented": true
   },
   {
     "id": "e74f498520a3",
@@ -9005,7 +9005,7 @@
     "category": "policy",
     "impact": "medium",
     "collected": true,
-    "presented": false
+    "presented": true
   },
   {
     "id": "1953de88dd8b",
@@ -9050,7 +9050,7 @@
     "category": "feature",
     "impact": "low",
     "collected": true,
-    "presented": false
+    "presented": true
   },
   {
     "id": "1347dd0f53a7",
@@ -9065,7 +9065,7 @@
     "category": "feature",
     "impact": "medium",
     "collected": true,
-    "presented": false
+    "presented": true
   },
   {
     "id": "c1d109a7bfcf",
@@ -9095,7 +9095,7 @@
     "category": "feature",
     "impact": "high",
     "collected": true,
-    "presented": false
+    "presented": true
   },
   {
     "id": "0730f1b765d6",
@@ -9125,7 +9125,7 @@
     "category": "feature",
     "impact": "low",
     "collected": true,
-    "presented": false
+    "presented": true
   },
   {
     "id": "ba5bc5214bc9",
@@ -9215,7 +9215,7 @@
     "category": "feature",
     "impact": "medium",
     "collected": true,
-    "presented": false
+    "presented": true
   },
   {
     "id": "ab05af7dc8e9",
@@ -9395,7 +9395,7 @@
     "category": "policy",
     "impact": "medium",
     "collected": true,
-    "presented": false
+    "presented": true
   },
   {
     "id": "244424c92dc1",
@@ -9425,7 +9425,7 @@
     "category": "feature",
     "impact": "medium",
     "collected": true,
-    "presented": false
+    "presented": true
   },
   {
     "id": "9ed2b69d8fe3",
@@ -9545,7 +9545,7 @@
     "category": "feature",
     "impact": "low",
     "collected": true,
-    "presented": false
+    "presented": true
   },
   {
     "id": "39548fcec2b2",
@@ -9560,7 +9560,7 @@
     "category": "beta",
     "impact": "medium",
     "collected": true,
-    "presented": false
+    "presented": true
   },
   {
     "id": "65ef748e69f9",
@@ -9575,7 +9575,7 @@
     "category": "policy",
     "impact": "medium",
     "collected": true,
-    "presented": false
+    "presented": true
   },
   {
     "id": "34699cf9abc1",
@@ -9590,7 +9590,7 @@
     "category": "deprecation",
     "impact": "high",
     "collected": true,
-    "presented": false
+    "presented": true
   },
   {
     "id": "f0f46e4bed04",
@@ -9605,7 +9605,7 @@
     "category": "deprecation",
     "impact": "high",
     "collected": true,
-    "presented": false
+    "presented": true
   },
   {
     "id": "da5064d60d56",
@@ -9620,7 +9620,7 @@
     "category": "beta",
     "impact": "medium",
     "collected": true,
-    "presented": false
+    "presented": true
   },
   {
     "id": "99073d1e9851",
@@ -9665,7 +9665,7 @@
     "category": "feature",
     "impact": "medium",
     "collected": true,
-    "presented": false
+    "presented": true
   },
   {
     "id": "dd20f4428264",
@@ -9680,7 +9680,7 @@
     "category": "feature",
     "impact": "medium",
     "collected": true,
-    "presented": false
+    "presented": true
   },
   {
     "id": "2eb204ce1bc7",
@@ -9755,7 +9755,7 @@
     "category": "measurement",
     "impact": "medium",
     "collected": true,
-    "presented": false
+    "presented": true
   },
   {
     "id": "77b58fc2d481",
@@ -9860,7 +9860,7 @@
     "category": "policy",
     "impact": "medium",
     "collected": true,
-    "presented": false
+    "presented": true
   },
   {
     "id": "19785e0777f8",
