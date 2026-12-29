@@ -17,6 +17,9 @@ Entry format:
 
 ---
 
+## 2026-12-29
+- `ppcland_pulse`: readable → readable — note corrected: 789 cards in the 16-day window (~49 a day) took 69 tag pages instead of ~60–65; card structure unchanged.
+
 ## 2026-12-22
 - `ttd_resources`: readable → readable — note corrected: the 9-card latest grid is no longer strictly newest first (first card dated November 24, second December 17), so all 9 page-1 cards are now opened rather than stopping at the first card older than window_start.
 - `ppcland_pulse_programmatic`: readable → readable — note corrected: 849 cards in the 16-day window (~53 a day) took 71 tag pages instead of ~60–65; card structure unchanged.
